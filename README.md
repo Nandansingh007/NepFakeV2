@@ -214,12 +214,12 @@ flowchart LR
 
 | | |
 |---|---|
-| 🗃 Raw articles scraped (unique URLs) | **972** (1931 stored snapshots) |
-| ✅ Normalized examples | **945** |
-| 📅 Date range | 2020-03-13 → 2026-11-26 |
-| 🕒 Last updated | 2026-11-28 12:25 UTC |
+| 🗃 Raw articles scraped (unique URLs) | **974** (1933 stored snapshots) |
+| ✅ Normalized examples | **947** |
+| 📅 Date range | 2020-03-13 → 2026-11-29 |
+| 🕒 Last updated | 2026-11-30 08:07 UTC |
 
-**Last run:** 2026-11-28 &nbsp;|&nbsp; ✓ TechPana: +4 new (275 fetched) &nbsp;|&nbsp; ✓ NepalFactCheck: +2 new (690 fetched)
+**Last run:** 2026-11-30 &nbsp;|&nbsp; ✓ TechPana: +0 new &nbsp;|&nbsp; ✓ NepalFactCheck: +2 new
 > **27 articles left out** (explainer 22, not_a_factcheck 4, verdict_unmappable 1). Each is listed with its reason in `data/excluded.csv`.
 
 ### Label Distribution (normalized)
@@ -227,7 +227,7 @@ flowchart LR
 | Label | Count | % |
 |-------|------:|--:|
 | REAL                 |    16 |   1.7% |
-| FALSE_MISLEADING     |   902 |  95.4% |
+| FALSE_MISLEADING     |   904 |  95.5% |
 | UNVERIFIED           |    27 |   2.9% |
 | UNKNOWN              |     0 |   0.0% |
 
@@ -235,10 +235,10 @@ flowchart LR
 
 | Source | FALSE | MISLEADING | TRUE | UNVERIFIED |
 |--------|------:|-----------:|-----:|-----------:|
-| NepalFactCheck   |  274 |  364 |    8 |   22 |
+| NepalFactCheck   |  274 |  366 |    8 |   22 |
 | TechPana         |   79 |  185 |    8 |    5 |
 
-Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): **868** rows (338 FALSE, 530 MISLEADING)
+Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): **870** rows (338 FALSE, 532 MISLEADING)
 
 Splits are provisional until the freeze; the official split and metric are not decided yet.
 
@@ -247,7 +247,7 @@ Splits are provisional until the freeze; the official split and metric are not d
 | Source | Articles | Verdict profile |
 |--------|----------:|-----------------|
 | TechPana         |  282 | भ्रामक: 62%  मिथ्या: 23%  unmapped: 10%  सही: 3%  अपुष्ट: 2%  ⚠ 27 unmapped |
-| NepalFactCheck   |  690 | भ्रामक: 53%  मिथ्या: 40%  सही: 4%  अपुष्ट: 3% |
+| NepalFactCheck   |  692 | भ्रामक: 53%  मिथ्या: 40%  सही: 4%  अपुष्ट: 3% |
 
 Nepali script coverage: **99.3%**
 <!-- STATS_END -->

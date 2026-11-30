@@ -1,6 +1,6 @@
 {
-  "total_raw_articles": 972,
-  "total_raw_snapshots": 1931,
+  "total_raw_articles": 974,
+  "total_raw_snapshots": 1933,
   "by_source": {
     "techpana": {
       "total": 282,
@@ -17,19 +17,19 @@
       "empty_verdicts": 27
     },
     "nepalfactcheck": {
-      "total": 690,
-      "snapshots": 1378,
+      "total": 692,
+      "snapshots": 1380,
       "verdict_distribution": {
         "मिथ्या सूचना": 274,
-        "भ्रामक सूचना": 364,
+        "भ्रामक सूचना": 366,
         "सही सूचना": 30,
         "अपुष्ट सूचना": 22
       },
       "oldest_article": "2020-03-13",
-      "newest_article": "2026-11-26",
+      "newest_article": "2026-11-29",
       "empty_verdicts": 0
     }
   },
-  "last_updated": "2026-11-28T10:57:04.172406+00:00",
-  "run_id": "run_20261128_080620"
+  "last_updated": "2026-11-30T08:07:16.651273+00:00",
+  "run_id": "run_20261130_080418"
 }
