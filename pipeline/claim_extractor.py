@@ -14,7 +14,16 @@
 #   2. "headline_question"  an NFC headline "के … हो?" asks the claim
 #                    without answering it: kept as written, minus the "?"
 #   TechPana only:
-#   1. "claim_caption" the post's own text, quoted in the "दाबी" section
+#   1. "claim_box"   TechPana's summary box at the end of the article
+#                    (headings on their own lines; 254 of 277 rows, every
+#                    month from Feb 2025):
+#                        दाबी        <the claim, one or two sentences>
+#                        दाबीकर्ता   <who spread it>   -> claimant column
+#                        तथ्य        <the finding>     -> conclusion_text
+#                        निष्कर्ष    <the verdict>
+#                    Same tests as the NFC box, and at most 400 characters
+#                    (a few early boxes hold a whole narrative).
+#   2. "claim_caption" the post's own text, quoted in the "दाबी" section
 #                    ("क्याप्सनमा ‘…’ लेखिएको छ"): first quote of 8+ words
 #                    next to a caption cue
 #   Both outlets, in this order, if the steps above found nothing:
@@ -51,6 +60,12 @@ NFC_BOX = re.compile(
 NFC_CLAIMANT = re.compile(
     r"दा[वब]ीकर्ता\s*\n?\s*[:ः]\s*(.{2,300}?)\s*\n\s*(?:(?:तथ्य\s*जाँ+च|तथ्य)(?:\s*/\s*नि[ष्श]्कर्ष)?|नि[ष्श]्कर्ष)\s*\n?\s*[:ः]",
     re.S)
+# TechPana summary box headings (each on its own line)
+TP_BOX_CLAIM = re.compile(r"\n\s*दा[बव]ी\s*\n")
+TP_BOX_CLAIMANT = re.compile(r"\n\s*दा[बव]ीकर्ता\s*\n")
+TP_BOX_FACT = re.compile(r"\n\s*तथ्य\s*\n")
+TP_BOX_CONCLUSION = re.compile(r"\n\s*नि[ष्श]्कर्ष\s*[:ः]?\s*\n")
+TP_BOX_MAX_CLAIM = 400
 # TechPana "दाबी" section: from the heading to the "तथ्य" / "निष्कर्ष" heading
 TP_CLAIM_HEADING = re.compile(r"\n\s*(?:के\s*(?:हो|छ)\s*)?दा[बव]ी\s*\??\s*\n")
 TP_SECTION_END = re.compile(r"\n\s*(?:तथ्य|निष्कर्ष)\s*\n")
@@ -158,8 +173,14 @@ def extract_platform(source_name: str, claimant: str, body_text: str) -> str:
 
 
 def extract_claimant(source_name: str, body_text: str) -> str:
-    """claimant column: NFC's दावीकर्ता line. TechPana has no such field."""
-    return nfc_claimant(body_text) if source_name == "nepalfactcheck" else ""
+    """claimant column: NFC's "दावीकर्ता :" line, TechPana's "दाबीकर्ता"
+    box line ("" if not given)."""
+    if source_name == "nepalfactcheck":
+        return nfc_claimant(body_text)
+    if source_name == "techpana":
+        box = tp_box(body_text)
+        return box["claimant"][:300] if box else ""
+    return ""
 
 
 def headline_question(headline: str) -> str:
@@ -168,6 +189,43 @@ def headline_question(headline: str) -> str:
     if re.match(r"^के\s", h) and h.endswith("?"):
         return h.rstrip(" ?")
     return ""
+
+
+def tp_box(text: str):
+    """TechPana's summary box: the LAST "दाबीकर्ता" heading, the "दाबी"
+    heading just before it, then "तथ्य" and "निष्कर्ष" after it. Returns
+    {"start", "claim", "claimant", "fact"} ("start" = where the "दाबी"
+    heading line begins in text) or None if the four headings are not there
+    in this order. The article's FIRST "दाबी" heading is something else: the
+    narrative section about the post, several paragraphs long."""
+    t = "\n" + (text or "")
+    claimants = list(TP_BOX_CLAIMANT.finditer(t))
+    if not claimants:
+        return None
+    who = claimants[-1]
+    claims = list(TP_BOX_CLAIM.finditer(t, 0, who.start() + 1))
+    if not claims:
+        return None
+    claim = claims[-1]
+    fact = TP_BOX_FACT.search(t, who.end() - 1)
+    if not fact:
+        return None
+    end = TP_BOX_CONCLUSION.search(t, fact.end() - 1)
+    if not end:
+        return None
+    return {"start": max(claim.start() - 1, 0),
+            "claim": _flat(t[claim.end():who.start()]).strip(" ‘’“”\"'।"),
+            "claimant": _flat(t[who.end():fact.start()]).strip(" :ः।"),
+            "fact": _flat(t[fact.end():end.start()])}
+
+
+def tp_box_claim(text: str) -> str:
+    """The claim from TechPana's summary box if usable, else ""."""
+    box = tp_box(text)
+    if not box:
+        return ""
+    claim = box["claim"]
+    return claim if _usable(claim) and len(claim) <= TP_BOX_MAX_CLAIM else ""
 
 
 def tp_claim_section(text: str) -> str:
@@ -207,6 +265,9 @@ def extract_claim(source_name: str, headline: str, evidence_text: str,
         if question and _usable(question):
             return question, "headline_question"
     elif source_name == "techpana":
+        box = tp_box_claim(full)
+        if box:
+            return box, "claim_box"
         caption = tp_caption(full)
         if caption and not leaks_verdict(caption):
             return caption, "claim_caption"

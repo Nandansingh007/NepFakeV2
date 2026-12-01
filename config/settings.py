@@ -132,6 +132,11 @@ BENCHMARK_EXCLUDED_SOURCES = {"stored"}
 # (the behaviour before 28 Nov 2026).
 NFC_BOX_IN_EVIDENCE = False
 
+# TechPana's summary box ("दाबी / दाबीकर्ता / तथ्य" headings just before
+# "निष्कर्ष", Dec 2026): same rule as NFC. False (default): the box goes to
+# conclusion_text; True: it stays at the end of evidence_text (before Dec 2026).
+TP_BOX_IN_EVIDENCE = False
+
 # Where a record's verdict was read (label_source column, schema 1.1).
 # Set in pipeline/normalizer.py; TechPana rule in scrapers/techpana.py
 # resolve_verdict().
@@ -150,7 +155,7 @@ LABEL_SOURCES = {
 }
 
 # Where claim_text came from (pipeline/claim_extractor.py)
-#   claim_box          NFC summary box "दावी : …"
+#   claim_box          summary box: NFC "दावी : …", TechPana "दाबी" box heading
 #   headline_question  NFC headline "के … हो?"
 #   claim_caption      TechPana: the post's text quoted in the "दाबी" section
 #   lead_quote / lead / claim_section / headline   fallbacks, both outlets

@@ -16,8 +16,9 @@
 
 import re
 
-from config.settings import NFC_BOX_IN_EVIDENCE
+from config.settings import NFC_BOX_IN_EVIDENCE, TP_BOX_IN_EVIDENCE
 from pipeline.text_rules import leaks_verdict, split_sentences
+from pipeline.claim_extractor import tp_box
 from scrapers.techpana import CONCLUSION_HEADING, extract_own_date, strip_sidebar
 
 TP_CONCLUSION = CONCLUSION_HEADING   # scrapers/techpana.py (also "निष्कर्ष:" / "निश्कर्ष")
@@ -82,6 +83,15 @@ def _techpana(title: str, body: str) -> tuple[str, str]:
         foot = TP_FOOTER.search(text)
         if foot:
             text = text[:foot.start()]
+    # TechPana's summary box (दाबी / दाबीकर्ता / तथ्य) sits just before the
+    # conclusion. Its तथ्य line states the finding ("… भिडिओ एआई निर्मित हो",
+    # "… तीन वर्ष पुरानो हो"), so, like NFC's box, it goes to conclusion_text
+    # (config TP_BOX_IN_EVIDENCE). Claim and claimant are read from it.
+    if not TP_BOX_IN_EVIDENCE and heads:
+        box = tp_box(text + "\nनिष्कर्ष\n")
+        if box:
+            conclusion = (text[box["start"]:].strip() + "\n" + conclusion).strip()
+            text = text[:box["start"]]
     return strip_sidebar(text), conclusion
 
 

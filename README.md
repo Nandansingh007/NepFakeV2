@@ -135,9 +135,9 @@ Details and the exact reasons: [DATASHEET.md](DATASHEET.md), "Data contract".
 | Field | Type | Description |
 |-------|------|-------------|
 | `example_id` | str | Stable ID from the URL: `NF2_tp_<article number>` (TechPana) or `NF2_nfc_<10 hex>` (NepalFactCheck). Old IDs (`NF2_YYYYMMDD_NNNN`): `data/id_map_v1_to_v2.csv` |
-| `claim_text` | str | The claim being checked, taken from the article: NepalFactCheck's summary box (`दावी :`), a `के … हो?` headline, or the post's caption quoted in TechPana's `दाबी` section; hand-written where the rules fail. Verdict words removed. See `claim_source` |
-| `claim_source` | str | Where `claim_text` came from: `claim_box` (NFC summary box), `headline_question` (NFC `के … हो?` headline), `claim_caption` (TechPana: the post's quoted caption), `hand_checked` (`data_validation/claims_reference.csv`), or the fallbacks `lead_quote`, `lead`, `claim_section`, `headline` |
-| `claimant` | str | Who made the claim, as the fact-checker names it (NFC `दावीकर्ता`, 74% of NFC benchmark rows; TechPana only from the hand check). Empty if not given |
+| `claim_text` | str | The claim being checked, taken from the article: the outlet's summary box (NFC `दावी :`, TechPana `दाबी` box line), a `के … हो?` headline (NFC), or the post's caption quoted in TechPana's `दाबी` section; hand-written where the rules fail. Verdict words removed. See `claim_source` |
+| `claim_source` | str | Where `claim_text` came from: `claim_box` (the outlet's summary box), `headline_question` (NFC `के … हो?` headline), `claim_caption` (TechPana: the post's quoted caption), `hand_checked` (`data_validation/claims_reference.csv`), or the fallbacks `lead_quote`, `lead`, `claim_section`, `headline` |
+| `claimant` | str | Who made the claim, as the fact-checker names it (NFC `दावीकर्ता :` line, TechPana `दाबीकर्ता` box line). Empty if not given |
 | `claim_platform` | str | Where the claim spread (several values are separated by a vertical bar): `facebook`, `tiktok`, `x`, `youtube`, `instagram`, `messaging`, `news_media`. From the claimant line and TechPana's `दाबी` section, or the hand check. Empty = the article names none |
 | `headline` | str | The fact-checker's headline. **Usually states the verdict: not a model input** |
 | `verdict_label` | int | 0 / 1 / 2 (coarse label) |
@@ -217,7 +217,7 @@ flowchart LR
 | 🗃 Raw articles scraped (unique URLs) | **974** (1933 stored snapshots) |
 | ✅ Normalized examples | **947** |
 | 📅 Date range | 2020-03-13 → 2026-11-29 |
-| 🕒 Last updated | 2026-11-30 08:07 UTC |
+| 🕒 Last updated | 2026-12-01 13:23 UTC |
 
 **Last run:** 2026-11-30 &nbsp;|&nbsp; ✓ TechPana: +0 new &nbsp;|&nbsp; ✓ NepalFactCheck: +2 new
 > **27 articles left out** (explainer 22, not_a_factcheck 4, verdict_unmappable 1). Each is listed with its reason in `data/excluded.csv`.
@@ -238,7 +238,7 @@ flowchart LR
 | NepalFactCheck   |  274 |  366 |    8 |   22 |
 | TechPana         |   79 |  185 |    8 |    5 |
 
-Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): **870** rows (338 FALSE, 532 MISLEADING)
+Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): counts are published at the v2.0 freeze.
 
 Splits are provisional until the freeze; the official split and metric are not decided yet.
 
@@ -260,7 +260,7 @@ Nepali script coverage: **99.3%**
 - "X सत्य भए पनि …" (although X is true) is not a TRUE verdict.
 - `evidence_text` has no links and the outlet's own name is replaced by `[OUTLET]`. New column `snapshot_source`.
 
-37 rows changed `label_fine` or `label_source`. The main benchmark grew from 839 to 868 rows (FALSE 324 → 338, MISLEADING 515 → 530). Full list: [CHANGELOG.md](CHANGELOG.md).
+37 rows changed `label_fine` or `label_source`. Benchmark counts are published at the v2.0 freeze. Full list: [CHANGELOG.md](CHANGELOG.md).
 
 **2026-11-23 (schema 2.0).** No verdict label changed. What changed: stable URL-based IDs (old ones in `data/id_map_v1_to_v2.csv`); `claim_text` is now the claim from the article, not the headline; `evidence_text` no longer contains the verdict; new columns `label_fine`, `in_main_benchmark`, `claim_source`, `headline`, `conclusion_text`, `date_precision`, `date_scraped`, `language`, `claim_group_id`, `split_random`; the always-empty `evidence_sentences` and `source_outlet` are removed; left-out articles are listed in `data/excluded.csv`; one NepalFactCheck article whose tag line carries both तथ्यजाँच (fact-check) and एक्सप्लेनर (explainer) is now kept with its verdict; the explainer rule had dropped it from the 2026-11-23 weekly data (`ai-generated-false-videos-of-prime-minister-balen-and-other-top-officials`, FALSE). Full list: [CHANGELOG.md](CHANGELOG.md) and [DATASHEET.md](DATASHEET.md).
 
@@ -290,7 +290,7 @@ Normalized examples went from 952 to 931 on the same raw data. If you used an ea
 ## Limitations
 
 - **Label imbalance** — fact-checkers publish mostly debunks by design, so 90%+ of normalized examples are FALSE_MISLEADING. This reflects the source distribution, not a collection error. Researchers needing label balance can supplement with a verified news source using the provided scraper base class.
-- **`claim_text`**: on the 868 benchmark rows, 526 come from NepalFactCheck's summary box and 49 from its `के … हो?` headlines. The other 293 (all 232 TechPana rows and 61 NepalFactCheck rows, mostly from 2020) are being checked by hand (`python -m pipeline.claims_reference sheet`, then `data_validation/claims_reference.csv`). Until that is done, treat `claim_caption` and the fallback sources as weaker. A 50-claim blind check per `claim_source` follows.
+- **`claim_text`**: on the benchmark rows, NepalFactCheck claims come mostly from its summary box and its `के … हो?` headlines. TechPana claims come mostly from its summary box (`दाबी` line, since Feb 2025). The rows on a caption or fallback rule (mostly NepalFactCheck 2020) are being checked by hand (`python -m pipeline.claims_reference sheet`, then `data_validation/claims_reference.csv`). Until that is done, treat `claim_caption` and the fallback sources as weaker. A 50-claim blind check per `claim_source` follows.
 - **Claim groups are a heuristic** (shared rare words within 30 days). The known cross-outlet pairs are grouped; some unrelated election claims are grouped too (one group has 38 rows), which is the safe direction.
 - **Splits are provisional** until they are frozen in `data/splits_v2.0.csv` (after the hand check). Do not report numbers on provisional splits.
 - **Cross-source duplicates are kept intentionally** — the same claim may be fact-checked independently by both sources. These records are preserved as separate observations with their original provenance, since they represent independent verifications. Deduplication is URL-based (the newest snapshot of a URL wins, unless the newer copy lost its verdict, its claim or most of its text; then the older one is kept). Rows about the same claim share `claim_group_id`, and the splits never separate a group.

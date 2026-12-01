@@ -170,14 +170,6 @@ def compute_stats(examples: list[NepFakeV2Example], exclusions: list[dict] = Non
         per = fine_by_source.setdefault(e.source_name, {})
         per[key] = per.get(key, 0) + 1
 
-    # Main benchmark (FALSE vs MISLEADING)
-    bench = [e for e in examples if e.in_main_benchmark]
-    main_benchmark = {
-        "total":      len(bench),
-        "FALSE":      sum(1 for e in bench if e.label_fine == "FALSE"),
-        "MISLEADING": sum(1 for e in bench if e.label_fine == "MISLEADING"),
-    }
-
     # Annotator notes stats
     flagged = sum(1 for e in examples if e.annotator_notes)
 
@@ -239,12 +231,12 @@ def compute_stats(examples: list[NepFakeV2Example], exclusions: list[dict] = Non
             source: dict(sorted(counts.items(), key=lambda x: -x[1]))
             for source, counts in sorted(fine_by_source.items())
         },
-        "main_benchmark": main_benchmark,
+        # main_benchmark counts not published before the freeze (1 Dec 2026)
         "claim_source_distribution": _dist("claim_source"),
         "language_distribution": _dist("language"),
         "date_precision_distribution": _dist("date_precision"),
-        "split_distribution": _dist("split"),
-        "split_random_distribution": _dist("split_random"),
+        # No split counts before the freeze (decided 28 Nov and 1 Dec 2026):
+        # split_distribution / split_random_distribution removed.
         "language": {
             "nepali_script": nepali_count,
             "nepali_pct": f"{nepali_count/total*100:.1f}%",

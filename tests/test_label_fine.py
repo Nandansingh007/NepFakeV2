@@ -156,7 +156,7 @@ def test_stats_have_fine_distribution():
     assert stats["schema_version"] == "2.0"
     assert stats["label_fine_distribution"]["FALSE"]["count"] == 1
     assert stats["label_fine_by_source"]["techpana"]["UNVERIFIED"] == 1
-    assert stats["main_benchmark"] == {"total": 2, "FALSE": 1, "MISLEADING": 1}
+    assert "main_benchmark" not in stats   # not published before the freeze
 
 
 # -----------------------------------------------------------------------------

@@ -36,8 +36,8 @@ Four layers, each with one written rule, checked by `tests/test_data_contract.py
   opinion. Coarse `verdict_label` (REAL / FALSE_MISLEADING / UNVERIFIED) and
   fine `label_fine` (FALSE 353, MISLEADING 549, TRUE 16,
   UNVERIFIED 27; no MIXED label since 28 Nov 2026). `label_source` says where each verdict was read.
-- **Main benchmark.** `in_main_benchmark`: 868 rows (338 FALSE, 530
-  MISLEADING). Left out: TRUE/UNVERIFIED (not the task), `stored` (badge only, until hand-checked), English rows (7), 1 page still cut short.
+- **Main benchmark.** `in_main_benchmark` (counts published at the v2.0
+  freeze). Left out: TRUE/UNVERIFIED (not the task), `stored` (badge only, until hand-checked), English rows (7), 1 page still cut short.
 - **Model inputs.** `claim_text` and `evidence_text`. `headline` and
   `conclusion_text` state the verdict and must not be inputs.
 - **Left out entirely.** `data/excluded.csv`: 22 NFC explainers, 4 TechPana
@@ -73,18 +73,18 @@ the fact-check article. "Matches the article" is not "the fact-checker is
 right": only the hand check (`verified == "gold"`) speaks to that. Samples
 were read by one reader (an AI assistant, not a human annotator; seeds
 given), so the rates are rough and do not replace the human hand check.
-Coverage and spot checks were measured on the 830 benchmark rows of the 2026-11-23 data (before the full re-scrape); they have not been re-measured on the 868 rows.
+Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 data (before the full re-scrape); they have not been re-measured since.
 
 | Field | Rule (NepalFactCheck / TechPana) | Coverage | Measured | Known failures |
 |---|---|---|---|---|
-| `claim_text` | NFC summary box `दावी :`, else a `के … हो?` headline, else the lead / TechPana: the post's caption quoted in the `दाबी` section, else the lead. Hand-checked rows override | 100% | Not-a-claim in a 30-row sample (seed 99): 0/12 box, 0/3 question, 2/10 caption, 4/5 fallback | Captions sometimes quote a reply or a page name; fallbacks are mostly "a video went viral"; 257 rows (caption and fallback) go to the hand pass |
-| `evidence_text` | Body after the header, before the footer, without the conclusion (TechPana `निष्कर्ष`, NFC summary box) and without any sentence with a verdict word | 100% | 0 rows with a word starting मिथ्या / भ्रामक / अपुष्ट, or the words झुटो / असत्य (tested); word counter at the majority rate (tested) | Some boilerplate (comment prompts, "read also", old NFC footer with an email, inline media links); the outlet's own name appears in most rows |
+| `claim_text` | NFC summary box `दावी :`, else a `के … हो?` headline, else the lead / TechPana: the summary box line under `दाबी` (the box just before `निष्कर्ष`, at most 400 characters), else the post's caption quoted in the `दाबी` section, else the lead. Hand-checked rows override | 100% | Not-a-claim in a 30-row sample (seed 99): 0/12 box, 0/3 question, 2/10 caption, 4/5 fallback | Captions sometimes quote a reply or a page name; fallbacks are mostly "a video went viral"; caption and fallback rows go to the hand pass |
+| `evidence_text` | Body after the header, before the footer, without the conclusion and the summary box (TechPana `दाबी / दाबीकर्ता / तथ्य` box and `निष्कर्ष`, NFC summary box) and without any sentence with a verdict word | 100% | 0 rows with a word starting मिथ्या / भ्रामक / अपुष्ट, or the words झुटो / असत्य (tested); word counter at the majority rate (tested) | Some boilerplate (comment prompts, "read also", old NFC footer with an email, inline media links); the outlet's own name appears in most rows |
 | `label_fine` | NFC header tag line / TechPana conclusion box naming one verdict, else the lead summary. Both मिथ्या and भ्रामक named: the claim sentence decides, else MISLEADING (`conclusion_mixed`, 13 rows). Badge-only rows are out of the benchmark | 100% | 20/20 match the article (seed 404). NFC header vs its own summary box: 460/464 agree | **TechPana's headline and conclusion name different verdicts in 10 of 87 articles** where the headline names one (e.g. headline झुटो, conclusion भ्रामक; the conclusion is used). 4 NFC rows: header मिथ्या, box भ्रामक. The FALSE/MISLEADING line is not drawn consistently by the outlets themselves |
 | `verified` | `gold` if a person checked the label (`data_validation/reference_labels.csv`), else `silver` | 100% | — | 0 gold rows until the hand check is done |
 | `source_name` | The scraper that fetched the page | 100% | Domain matches on 940/940 | — |
 | `source_url` | The article URL, canonical (https, no query) | 100% | 0 duplicates | Not checked whether the pages are still online |
 | `date_published` | NFC: the page's publish timestamp / TechPana: the article's own date line (BS, converted) | 100% | NFC: URL year-month 666/666, BS date line within 1 day 435/438. TechPana: URL year 274/274 | 3 NFC rows 2–6 days off (likely edit dates) |
-| `claimant` | NFC: the `दावीकर्ता :` line / TechPana: none (hand check only) | NFC 74%, TechPana 0% | 25/25 exact copies of the line (seed 31) | 48 are only "social-media users"; 2020–22 NFC articles have no such line; names private accounts |
+| `claimant` | NFC: the `दावीकर्ता :` line / TechPana: the line under the `दाबीकर्ता` heading of the summary box | NFC 74%, TechPana 92% (254/277; the box exists from Feb 2025) | 25/25 exact copies of the line (seed 31) | 48 are only "social-media users"; 2020–22 NFC articles have no such line; names private accounts |
 | `claim_platform` | Platform words in the claimant line (NFC) and the first 300 characters of the `दाबी` section (TechPana) | NFC 54%, TechPana 90% | 20/20 name a platform the text names (seed 77); 4 of them add an extra `news_media` (a Facebook page called "… TV" or "… news") | Page names that sound like media are tagged `news_media`; empty means "not stated", not "no platform" |
 
 ## Known problems (read before reporting results)
@@ -105,16 +105,18 @@ Coverage and spot checks were measured on the 830 benchmark rows of the 2026-11-
    evidence. A character n-gram logistic regression gets macro-F1 0.68 on
    `evidence_text` (0.81 on the old full body), grouped 5-fold.
 4. **`claim_text` comes from the fact-checker's own claim statement where
-   there is one.** Benchmark rows: NFC summary box (`claim_box`) 524, NFC
-   `के … हो?` headline 49, TechPana post caption (`claim_caption`) 190,
-   fallbacks (lead, quote, claim section, headline) 67. In a 30-row blind
+   there is one.** Benchmark rows: mostly the outlets' summary boxes
+   (`claim_box`: NFC `दावी :`, TechPana `दाबी` box line since 1 Dec 2026),
+   then TechPana post captions (`claim_caption`), NFC `के … हो?` headlines
+   and fallbacks (lead, quote, claim section, headline). In a 30-row blind
    sample (28 Nov 2026, one reader), 0 of 12 `claim_box` and 0 of 3
    `headline_question` claims were "not a claim", against 2 of 10 captions
-   and 4 of 5 fallbacks. The caption and fallback rows (257) are checked by
+   and 4 of 5 fallbacks. The caption and fallback rows (257 before the TechPana
+   box rule, far fewer after it) are checked by
    hand (`data_validation/claims_reference.csv`, `claim_source`
-   `hand_checked`). Box claims are short editorial phrases and captions are
-   raw social-media text, so claim style differs by outlet: report
-   claim-only scores per outlet.
+   `hand_checked`). Box claims are short editorial phrases (both outlets) and
+   captions are raw social-media text, so claim style differs by
+   `claim_source`: report claim-only scores per outlet and source.
 5. **Claim groups are a heuristic** (rare shared words, 30 days). One
    election-period group has 38 rows.
 6. **`stored` labels (46) are the weakest**; they are out of the benchmark

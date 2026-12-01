@@ -122,10 +122,13 @@ def main() -> None:
     if b["kept_older"] or b["newer_excluded"]:
         print(f"older snapshot kept instead: {b['kept_older']} newer copies degraded, "
               f"{b['newer_excluded']} newer copies excluded (see logs/snapshot_report.json)")
-    print(f"main benchmark: {stats.get('main_benchmark')}")
+    # Local only: stats.json no longer carries benchmark counts (not
+    # published before the freeze), so count them from the CSV.
+    _b = pd.read_csv(DATA_DIR / "nepfakev2.csv", usecols=["in_main_benchmark", "label_fine"])
+    _b = _b[_b["in_main_benchmark"].astype(str) == "True"]
+    print(f"main benchmark (local, not published): {len(_b)} "
+          f"{_b['label_fine'].value_counts().to_dict()}")
     print(f"claim_source: {stats.get('claim_source_distribution')}")
-    print(f"split (time): {stats.get('split_distribution')}  "
-          f"split_random: {stats.get('split_random_distribution')}")
     if b["id_map_rows"]:
         print(f"wrote data/{ID_MAP_FILE} ({b['id_map_rows']} old IDs)")
     print("label_source:")

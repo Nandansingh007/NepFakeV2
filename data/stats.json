@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-30T08:07:23.760048+00:00",
+  "last_updated": "2026-12-01T13:23:52.758663+00:00",
   "total_examples": 947,
   "total_including_unknown": 974,
   "excluded": {
@@ -125,19 +125,14 @@
       "UNVERIFIED": 5
     }
   },
-  "main_benchmark": {
-    "total": 870,
-    "FALSE": 338,
-    "MISLEADING": 532
-  },
   "claim_source_distribution": {
-    "claim_box": 548,
-    "claim_caption": 249,
-    "lead": 60,
+    "claim_box": 779,
     "headline_question": 59,
+    "lead": 49,
+    "claim_caption": 30,
     "headline": 21,
     "lead_quote": 8,
-    "claim_section": 2
+    "claim_section": 1
   },
   "language_distribution": {
     "ne": 940,
@@ -146,16 +141,6 @@
   "date_precision_distribution": {
     "day": 946,
     "year": 1
-  },
-  "split_distribution": {
-    "test": 397,
-    "train": 358,
-    "dev": 192
-  },
-  "split_random_distribution": {
-    "train": 669,
-    "test": 176,
-    "dev": 102
   },
   "language": {
     "nepali_script": 940,

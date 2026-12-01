@@ -59,3 +59,9 @@ def test_date_range_sane(stats):
 def test_mostly_nepali(stats):
     pct = float(stats['language'].get('nepali_pct', '0%').replace('%', ''))
     assert pct >= 90, f"only {pct}% Nepali script"
+
+
+def test_stats_publish_no_split_counts(stats):
+    # Split counts stay unpublished until the v2.0 freeze (stats.json goes
+    # to Hugging Face with every weekly run).
+    assert not [k for k in stats if "split" in k], [k for k in stats if "split" in k]

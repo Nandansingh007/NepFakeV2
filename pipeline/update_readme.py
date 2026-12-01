@@ -173,12 +173,10 @@ def build_stats_block(stats: dict, raw_stats: dict) -> str:
         name = SOURCE_DISPLAY.get(source_key, source_key)
         cells = " | ".join(f"{counts.get(lab, 0):>4}" for lab in FINE_ORDER)
         fine_rows += f"| {name:<16} | {cells} |\n"
-    bench = stats.get("main_benchmark", {})
-    bench_line = (
-        f"Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): "
-        f"**{bench.get('total', 0)}** rows "
-        f"({bench.get('FALSE', 0)} FALSE, {bench.get('MISLEADING', 0)} MISLEADING)"
-    ) if bench else ""
+    # Benchmark counts are not published before the v2.0 freeze (1 Dec 2026):
+    # the weekly runs keep adding rows, so any number here would drift.
+    bench_line = ("Main benchmark (FALSE vs MISLEADING, `in_main_benchmark`): "
+                  "counts are published at the v2.0 freeze.")
 
     # Source verdict breakdown
     source_breakdown = format_source_verdict_breakdown(raw_by_source)

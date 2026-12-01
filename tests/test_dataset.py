@@ -139,8 +139,9 @@ def test_label_fine_values(df):
     assert mismatch.empty, f"{len(mismatch)} rows where label_fine and verdict_label disagree"
 
 
-def test_stats_main_benchmark_matches_csv(df, stats):
-    assert stats['main_benchmark']['total'] == int(df['in_main_benchmark'].sum())
+def test_stats_publish_no_benchmark_counts(stats):
+    # Not published before the v2.0 freeze (decided 1 Dec 2026).
+    assert 'main_benchmark' not in stats
 
 
 def test_json_count_matches_csv(df):

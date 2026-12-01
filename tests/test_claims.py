@@ -271,3 +271,128 @@ def test_evaluate_gold_only(tmp_path):
     # all rows: c and d are wrong, so the plain score is lower
     full = evaluate._read(rel / "test.csv", "label_fine")
     assert evaluate.scores(full, evaluate._read(pred, "prediction"))["macro_f1"] == 0.5
+
+
+# -----------------------------------------------------------------------------
+# TechPana summary box (Dec 2026)
+# -----------------------------------------------------------------------------
+
+TP_BOX_BODY = (
+    "काठमाडौँ । सामाजिक सञ्जालमा एउटा भिडिओ भाइरल भइरहेको छ ।\n"
+    "दाबी\n"
+    "फेसबुकमा ‘राम’ नामका प्रयोगकर्ताले एउटा भिडिओ पोस्ट गरेका छन् । "
+    "उक्त भिडिओको क्याप्सनमा ‘मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए हेर्नुहोस् यो भिडिओ’ लेखिएको छ ।\n"
+    "अनुसन्धान\n"
+    "भिडिओ दुई वर्ष अघि नै युट्युबमा राखिएको थियो ।\n"
+    "दाबी\n"
+    "मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए ।\n"
+    "दाबीकर्ता\n"
+    "फेसबुक प्रयोगकर्ता ‘राम’ लगायत ।\n"
+    "तथ्य\n"
+    "भिडिओ दुई वर्ष पुरानो हो ।\n"
+    "निष्कर्ष\n"
+    "मन्त्रीले आज धम्की दिएको भन्ने दाबी भ्रामक हो ।\n"
+    "प्रतिक्रिया\n"
+)
+
+
+def test_tp_box_parts():
+    box = _ce().tp_box(TP_BOX_BODY)
+    assert box["claim"] == "मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए"
+    assert box["claimant"] == "फेसबुक प्रयोगकर्ता ‘राम’ लगायत"
+    assert box["fact"] == "भिडिओ दुई वर्ष पुरानो हो ।"
+
+
+def test_tp_box_claim_comes_first():
+    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", TP_BOX_BODY)
+    assert (claim, source) == ("मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए", "claim_box")
+
+
+def test_tp_claimant_from_box():
+    assert _ce().extract_claimant("techpana", TP_BOX_BODY) == "फेसबुक प्रयोगकर्ता ‘राम’ लगायत"
+    assert _ce().extract_claimant("techpana", TP_BODY) == ""     # no box
+
+
+def test_tp_without_box_keeps_caption():
+    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", TP_BODY)
+    assert source == "claim_caption"
+
+
+def test_tp_box_claim_with_finding_word_falls_back():
+    body = TP_BOX_BODY.replace("मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए ।\nदाबीकर्ता",
+                               "मन्त्रीको पुरानो भिडिओ फेरि भाइरल भएको हो ।\nदाबीकर्ता")
+    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", body)
+    assert source == "claim_caption"
+
+
+def test_tp_box_goes_to_conclusion_not_evidence():
+    from pipeline.evidence_cleaner import clean_evidence
+    ev, concl = clean_evidence("techpana", "फ्याक्टचेक: शीर्षक", TP_BOX_BODY)
+    assert "पुरानो" not in ev and "दाबीकर्ता" not in ev
+    assert "युट्युबमा राखिएको" in ev
+    assert "भिडिओ दुई वर्ष पुरानो हो" in concl and "दाबीकर्ता" in concl
+
+
+def test_tp_box_on_real_data():
+    """Most TechPana rows have the box: claimant filled, and box claims are
+    not the narrative section (at most 400 characters)."""
+    import pandas as pd
+    df = pd.read_csv("data/nepfakev2.csv", keep_default_na=False)
+    tp = df[df.source_name == "techpana"]
+    if tp.empty:
+        pytest.skip("no TechPana rows")
+    assert (tp.claimant != "").mean() > 0.8
+    box = tp[tp.claim_source == "claim_box"]
+    assert len(box) > 0.7 * len(tp)
+    assert box.claim_text.str.len().max() <= 400
+
+
+TP_MULTI_BOX_BODY = (
+    "काठमाडौँ । बालेनलाई अमेरिकामा स्वागत गरेको भन्दै दुई भिडिओ भाइरल छन् ।\n"
+    "दाबी\n"
+    "नेपालका प्रधानमन्त्रीलाई अमेरिकामा हजारौँ मानिसहरूले भव्य स्वागत गरेको भिडिओ सार्वजनिक ।\n"
+    "दाबीकर्ता\n"
+    "दाबी १:\n"
+    "फेसबुक प्रयोगकर्ता ‘क’ लगायतका सामाजिक सञ्जाल प्रयोगकर्ता ।\n"
+    "दाबी २:\n"
+    "टिकटक प्रयोगकर्ता ‘ख’ लगायतका सामाजिक सञ्जाल प्रयोगकर्ता ।\n"
+    "तथ्य\n"
+    "दाबी १ को तथ्य:\n"
+    "यो भिडिओ अर्को देशको राष्ट्रपतिको सवारीको हो ।\n"
+    "दाबी २ को तथ्य:\n"
+    "भिडिओ एआईबाट बनाइएको हो ।\n"
+    "निष्कर्ष\n"
+    "भव्य स्वागत गरिएको भन्दै फैलाइएका भिडिओ भ्रामक हुन् ।\n"
+)
+
+
+def test_tp_box_with_numbered_claimants_and_facts():
+    """One claim, several numbered claimants/facts (159259): the claim is the
+    दाबी line, the claimant keeps every numbered line, all facts go to
+    conclusion_text and none stays in the evidence."""
+    from pipeline.evidence_cleaner import clean_evidence
+    ce = _ce()
+    claim, source = ce.extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", TP_MULTI_BOX_BODY)
+    assert source == "claim_box"
+    assert claim == "नेपालका प्रधानमन्त्रीलाई अमेरिकामा हजारौँ मानिसहरूले भव्य स्वागत गरेको भिडिओ सार्वजनिक"
+    who = ce.extract_claimant("techpana", TP_MULTI_BOX_BODY)
+    assert who == ("दाबी १: फेसबुक प्रयोगकर्ता ‘क’ लगायतका सामाजिक सञ्जाल प्रयोगकर्ता । "
+                   "दाबी २: टिकटक प्रयोगकर्ता ‘ख’ लगायतका सामाजिक सञ्जाल प्रयोगकर्ता")
+    assert ce.extract_platform("techpana", who, TP_MULTI_BOX_BODY) == "facebook|tiktok"
+    ev, concl = clean_evidence("techpana", "फ्याक्टचेक: शीर्षक", TP_MULTI_BOX_BODY)
+    assert "सवारीको हो" in concl and "एआईबाट बनाइएको" in concl
+    assert "सवारीको हो" not in ev and "एआईबाट बनाइएको" not in ev
+
+
+def test_tp_box_with_two_numbered_claims_over_limit_falls_back():
+    """A box listing several claims ("१) … २) …") longer than 400
+    characters is not used as claim_text (151935): the caption/fallback
+    rules decide, and the row can be hand-written."""
+    long_claims = "नेताले निम्न दाबी गरेका थिए: " + " ".join(
+        f"{i}) उनले सञ्चालन गरेको कम्पनी नेपालको पहिलो ठूलो अनलाइन व्यवसाय भएको र धेरै नाफा कमाएको ।"
+        for i in "१२३४५")
+    body = TP_BOX_BODY.replace("मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए ।\nदाबीकर्ता",
+                               long_claims + "\nदाबीकर्ता")
+    assert len(_ce().tp_box(body)["claim"]) > 400
+    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", body)
+    assert source != "claim_box"

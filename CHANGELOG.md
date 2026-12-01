@@ -4,6 +4,19 @@ Changes to the NepFakeV2 normalized dataset (`data/`) and its schema.
 The raw layer (`raw/`) is never edited; corrections are re-derived from the
 saved article text. Weekly data updates (new articles only) are not listed.
 
+## 2.0, before the release (2026-12-01, TechPana summary box)
+
+- **TechPana summary box.** Most TechPana articles (254 of 277, every month
+  from Feb 2025) end with a box: `दाबी` (the claim), `दाबीकर्ता` (who spread
+  it), `तथ्य` (the finding), then `निष्कर्ष`. The box claim is now the first
+  TechPana claim source (`claim_box`, as for NFC; at most 400 characters, no
+  verdict or finding word), before the quoted caption. `claimant` is read
+  from the `दाबीकर्ता` line (TechPana 0% -> 92%). The box goes to
+  `conclusion_text`, not `evidence_text`, like NFC's box
+  (`config TP_BOX_IN_EVIDENCE`), because its `तथ्य` line states the finding.
+- Effect on the 30 Nov data: 231 TechPana claims and 242 TechPana evidence
+  texts change; labels, benchmark membership, splits and claim groups do not.
+
 ## 2.0, before the release (2026-11-28, after the full re-scrape)
 
 - **No MIXED label.** A TechPana conclusion naming both मिथ्या and भ्रामक takes
@@ -15,7 +28,7 @@ saved article text. Weekly data updates (new articles only) are not listed.
   अर्थ / व्याख्या / तरिका" = MISLEADING; "गलत सूचना / प्रचार" is not a verdict.
   Before, every गलत was MISLEADING. 4 rows changed MISLEADING → FALSE.
 - Effect on the 28 Nov data: 28 rows change `label_fine` or `label_source`;
-  main benchmark 839 → 868 (FALSE 324 → 338, MISLEADING 515 → 530).
+  benchmark counts are published at the v2.0 freeze.
 - **Raw archive.** After a full re-scrape the earlier raw files move byte for
   byte to `raw/archive/<source>/` (`raw/archive/MANIFEST.csv`). New column
   `snapshot_source` (`live` / `archive`): 29 rows use an archived copy.
@@ -168,9 +181,8 @@ Numbers below are for the 2026-11-23 data: 940 rows, 26 left out.
 - Card metadata: `task_ids`, `annotations_creators`, `language_creators`;
   licence scope and personal-information sections; one citation title.
 
-**Main benchmark** on the 2026-11-23 data: 830 rows (319 FALSE, 511
-MISLEADING). Time split: train (to 2024) 202 / 131, dev (2025) 43 / 114,
-test (2026) 74 / 266 (FALSE / MISLEADING). `label_source`: nfc_header 663,
+**Main benchmark** on the 2026-11-23 data: counts are published at the
+v2.0 freeze. Split counts removed (1 Dec 2026): none are published before the freeze. `label_source`: nfc_header 663,
 conclusion 191, stored 46, conclusion_mixed 23, summary 17. Left out
 (`data/excluded.csv`): 22 NFC explainers, 4 TechPana non-fact-checks.
 

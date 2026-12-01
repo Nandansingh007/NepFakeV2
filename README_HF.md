@@ -74,7 +74,7 @@ df = pd.read_csv(
 | Language | Nepali (Devanagari script) |
 | Task | Fact verification / misinformation detection |
 | Labels | 3 coarse (REAL, FALSE_MISLEADING, UNVERIFIED) + 4 fine (`label_fine`: FALSE, MISLEADING, TRUE, UNVERIFIED) |
-| Size (28 Nov 2026) | 945 rows; main benchmark 868 (338 FALSE, 530 MISLEADING). Live numbers: `data/stats.json` |
+| Size (28 Nov 2026) | 945 rows. Benchmark counts are published at the v2.0 freeze. Live numbers: `data/stats.json` |
 | Sources | 2 (TechPana, NepalFactCheck) |
 | Updates | Weekly — auto-synced from GitHub |
 | Schema version | 2.0 |
@@ -141,9 +141,9 @@ Details and the exact reasons: the DATASHEET in the GitHub repository, "Data con
 | Field | Type | Description |
 |-------|------|-------------|
 | `example_id` | string | Stable ID from the URL: `NF2_tp_<article number>` (TechPana) or `NF2_nfc_<10 hex>` (NepalFactCheck). Old IDs (`NF2_YYYYMMDD_NNNN`): `data/id_map_v1_to_v2.csv` |
-| `claim_text` | string | The claim being checked, taken from the article: NepalFactCheck's summary box (`दावी :`), a `के … हो?` headline, or the post's caption quoted in TechPana's `दाबी` section; hand-written where the rules fail. Verdict words removed. See `claim_source` |
-| `claim_source` | string | Where `claim_text` came from: `claim_box` (NFC summary box), `headline_question` (NFC `के … हो?` headline), `claim_caption` (TechPana: the post's quoted caption), `hand_checked` (`data_validation/claims_reference.csv`), or the fallbacks `lead_quote`, `lead`, `claim_section`, `headline` |
-| `claimant` | string | Who made the claim, as the fact-checker names it (NFC `दावीकर्ता`, 74% of NFC benchmark rows; TechPana only from the hand check). Empty if not given |
+| `claim_text` | string | The claim being checked, taken from the article: the outlet's summary box (NFC `दावी :`, TechPana `दाबी` box line), a `के … हो?` headline (NFC), or the post's caption quoted in TechPana's `दाबी` section; hand-written where the rules fail. Verdict words removed. See `claim_source` |
+| `claim_source` | string | Where `claim_text` came from: `claim_box` (the outlet's summary box), `headline_question` (NFC `के … हो?` headline), `claim_caption` (TechPana: the post's quoted caption), `hand_checked` (`data_validation/claims_reference.csv`), or the fallbacks `lead_quote`, `lead`, `claim_section`, `headline` |
+| `claimant` | string | Who made the claim, as the fact-checker names it (NFC `दावीकर्ता :` line, TechPana `दाबीकर्ता` box line). Empty if not given |
 | `claim_platform` | string | Where the claim spread (several values are separated by a vertical bar): `facebook`, `tiktok`, `x`, `youtube`, `instagram`, `messaging`, `news_media`. From the claimant line and TechPana's `दाबी` section, or the hand check. Empty = the article names none |
 | `headline` | string | The fact-checker's headline. **Usually states the verdict: not a model input** |
 | `verdict_label` | int | 0 / 1 / 2 (coarse label) |
@@ -182,7 +182,7 @@ Details and the exact reasons: the DATASHEET in the GitHub repository, "Data con
 - No MIXED label any more: a TechPana conclusion naming both मिथ्या and भ्रामक takes its claim sentence's verdict (`conclusion_claim`), else MISLEADING (`conclusion_mixed`, in the benchmark).
 - "गलत" read by context ("दाबी गलत हो" = FALSE, "गलत सन्दर्भ" = MISLEADING); "X सत्य भए पनि" (although X is true) is not a TRUE verdict.
 - `evidence_text`: links removed, the outlet's own name replaced by `[OUTLET]`. New column `snapshot_source`.
-- 37 rows changed `label_fine` or `label_source`; main benchmark 839 → 868 (FALSE 338, MISLEADING 530).
+- 37 rows changed `label_fine` or `label_source`.
 
 **2026-11-23, schema 2.0** (breaking: new IDs, new text columns)
 - `example_id` is now stable and taken from the URL. Old IDs: `data/id_map_v1_to_v2.csv`.
@@ -208,7 +208,7 @@ See [stats.json](https://huggingface.co/datasets/Nandan007/NepFakeV2/resolve/mai
 ## Limitations
 
 - **Label imbalance** — fact-checkers publish mostly debunks by design. 90%+ FALSE_MISLEADING reflects real-world distribution, not a collection error.
-- **claim_text**: on the 868 benchmark rows, 526 come from NepalFactCheck's summary box and 49 from its `के … हो?` headlines. The other 293 (all 232 TechPana rows and 61 NepalFactCheck rows, mostly from 2020) are being checked by hand. Until then, treat `claim_caption` and the fallback sources as weaker.
+- **claim_text**: on the benchmark rows, NepalFactCheck claims come mostly from its summary box and its `के … हो?` headlines. TechPana claims come mostly from its summary box (`दाबी` line, since Feb 2025). The rows on a caption or fallback rule (mostly NepalFactCheck 2020) are being checked by hand. Until then, treat `claim_caption` and the fallback sources as weaker.
 - **Splits are provisional** until frozen in `data/splits_v2.0.csv` (after the hand check). Do not report numbers on provisional splits.
 - **Cross-source duplicates** — the same claim may be fact-checked by both sources independently. Both records are retained and share `claim_group_id`; the splits never separate a group. The grouping is a heuristic (shared rare words within 30 days).
 
