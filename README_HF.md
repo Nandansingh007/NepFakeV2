@@ -96,6 +96,12 @@ df = pd.read_csv(
 | TRUE | सही (also साँचो, सत्य) | The claim is accurate | 0 |
 | UNVERIFIED | अपुष्ट | Could not be confirmed or refuted | 2 |
 
+**How the verdict is read, per outlet.** The label is always the outlet's own verdict word; the two outlets publish it differently.
+
+- **NepalFactCheck** prints a rating tag (मिथ्या सूचना, भ्रामक सूचना, सही सूचना, अपुष्ट सूचना) on the line above the headline. `label_fine` is that tag, one to one (`label_source = nfc_header`). If the line has no tag or two tags, the scraper's stored verdict is kept (`stored`, out of the benchmark).
+- **TechPana** prints no rating tag or badge. The verdict is the verdict word in the article's last "निष्कर्ष" (conclusion) paragraph, read by rule, in this order: (1) the conclusion names exactly one verdict → `conclusion`; (2) it names several → the sentence about the claim (दाबी) decides → `conclusion_claim`, and if that also names both मिथ्या and भ्रामक → MISLEADING, `conclusion_mixed`; (3) no verdict in the conclusion → the lead summary's finding sentence → `summary`; (4) nothing found → the verdict word in the article's cover-image file name (or, for 26 rows kept from the September 2026 scrape, what that older scraper stored) → `stored`, out of the benchmark. Informal words count (झुटो, असत्य → मिथ्या; भ्रम → भ्रामक); "सही होइन" and "… सत्य भए पनि" do not mean TRUE; गलत is read by context ("दाबी गलत हो" → मिथ्या, "गलत सन्दर्भ / अर्थ" → भ्रामक, "गलत सूचना" is not a verdict). The headline is never used. TechPana's headline sometimes names a different verdict than its conclusion (about 1 in 7 articles whose headline names one; e.g. headline झुटो, conclusion भ्रामक); these rows are in the hand check. English-language TechPana articles ("Conclusion" heading) are not read and stay `stored`.
+- **Where the FALSE / MISLEADING line falls is the outlet's call.** Both outlets tag fully AI-made images and videos sometimes मिथ्या and sometimes भ्रामक, and the share changes over the years. Treat `label_fine` as "the outlet's published verdict", not as a definition applied by us.
+
 ### What the data supports
 
 Every row is one professional fact-check of a claim that circulated in Nepal. Each row has the claim, the article's evidence, the verdict, who made the claim (when the outlet names them), the outlet, the URL and the date. The data can be used for:
@@ -103,7 +109,7 @@ Every row is one professional fact-check of a claim that circulated in Nepal. Ea
 - **Falsity type: FALSE vs MISLEADING.** Rows with `in_main_benchmark == True`: fine label FALSE or MISLEADING, verdict read from the article text (or hand-checked), article in Nepali. Badge-only rows (`label_source == "stored"`) and the English rows are left out. A TechPana conclusion that names both मिथ्या and भ्रामक takes the verdict of its sentence about the claim (`conclusion_claim`); if that names both too, it is MISLEADING (`conclusion_mixed`, in the benchmark; drop these rows with a filter on `label_source` if you want only single-verdict rows). Almost every row is a debunk (of 945 rows, TRUE 16 and UNVERIFIED 27), so this asks *how* a claim is wrong, not *whether* it is.
 - **Claim + evidence.** `claim_text` with `evidence_text` (the article's own reasoning, verdict sentences removed).
 - **Claim only.** `claim_text` alone. On FALSE vs MISLEADING this is much harder: the difference usually lies in what the media really is (old, edited, from elsewhere), which the claim does not say.
-- **Claimant.** `claimant`: who made the claim, as the fact-checker names it (NepalFactCheck rows).
+- **Claimant.** `claimant`: who made the claim, as the fact-checker names it (NepalFactCheck `दावीकर्ता :` line, TechPana `दाबीकर्ता` box line).
 - **Explanations.** `conclusion_text` and the fact-checker's "तथ्य" line state the verdict and why. Use them as targets for explanation generation, never as model inputs for classification.
 
 **The official benchmark task, split and metric are not fixed yet.** They will be fixed at the v2.0 freeze and written here and in [VERSIONING.md](VERSIONING.md). Until then, `in_main_benchmark`, `split` and `split_random` are provisional, and no score on them is official.
@@ -149,15 +155,15 @@ Details and the exact reasons: the DATASHEET in the GitHub repository, "Data con
 | `verdict_label` | int | 0 / 1 / 2 (coarse label) |
 | `verdict_label_text` | string | REAL / FALSE_MISLEADING / UNVERIFIED |
 | `label_fine` | string | FALSE / MISLEADING / TRUE / UNVERIFIED (see Labels) |
-| `label_source` | string | Where the verdict was read: `nfc_header`, `conclusion`, `conclusion_claim`, `conclusion_mixed`, `summary`, `stored` (scraper's badge only), `hand_checked` (a person read the article) |
+| `label_source` | string | Where the verdict was read: `nfc_header`, `conclusion`, `conclusion_claim`, `conclusion_mixed`, `summary`, `stored` (no verdict found in the text: NFC line without one tag, TechPana cover-image file name or the September 2026 scraper's value; out of the benchmark), `hand_checked` (a person read the article) |
 | `verified` | string | `gold`: a person checked the label (`label_source == "hand_checked"`). `silver`: read from the article by rules only. Score gold rows with `python -m pipeline.evaluate … --gold` |
 | `snapshot_conflict` | bool | `True` if another snapshot of the same article had a different `label_fine`. The copy used is chosen by a fixed rule (DATASHEET, "Redundancy") and used whole |
 | `snapshot_other_label` | string | `label_fine` of the other snapshot(s), several separated by a vertical bar; empty if none |
 | `snapshot_source` | string | `live`: the copy comes from `raw/<source>/` (latest full re-scrape and later weekly runs). `archive`: from `raw/archive/`, used only when no live copy is usable (live copy has no verdict, or the article was not fetched again) |
 | `in_main_benchmark` | bool | True if the row belongs to the main FALSE-vs-MISLEADING task |
 | `benchmark_exclusion_reason` | string | Why the row is not in the benchmark, empty if it is: `label_<LABEL>`, `label_source_stored`, `language_en`, `page_cut` (several separated by a vertical bar) |
-| `evidence_text` | string | Article body without header, conclusion (TechPana `निष्कर्ष`, NepalFactCheck's `दावी / दावीकर्ता / तथ्य` summary box), footer, and without any sentence that states the verdict. Links removed (they are in `external_evidence_urls`) and the outlet's own name replaced by `[OUTLET]` |
-| `conclusion_text` | string | The fact-checker's conclusion. **States the verdict: not a model input** |
+| `evidence_text` | string | Article body without header, footer, conclusion (`निष्कर्ष`) and the outlet's summary box (TechPana `दाबी / दाबीकर्ता / तथ्य`, NepalFactCheck `दावी / दावीकर्ता / तथ्य`), and without any sentence that states the verdict. Links removed (they are in `external_evidence_urls`) and the outlet's own name replaced by `[OUTLET]` |
+| `conclusion_text` | string | The outlet's summary box (claim, claimant, and the `तथ्य` finding line) followed by its conclusion (`निष्कर्ष`). **States the finding and the verdict: not a model input** |
 | `external_evidence_urls` | string | Links in the article, `" \| "`-separated, without share buttons and the outlet's own pages |
 | `source_name` | string | techpana / nepalfactcheck |
 | `source_type` | string | fact_checker |

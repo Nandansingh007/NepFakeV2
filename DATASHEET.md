@@ -20,7 +20,7 @@ Four layers, each with one written rule, checked by `tests/test_data_contract.py
 | Layer | Rule | Where |
 |---|---|---|
 | Raw | A faithful copy of each fetch, never edited afterwards: one file per source per scrape day, with fetch metadata (`date_scraped`; TechPana also `badge_url` and `page_complete`). Older raw files are only ever added, never changed (tested). After a full re-scrape, the earlier files are moved byte for byte to `raw/archive/<source>/` (sha256 in `raw/archive/MANIFEST.csv`); the pipeline still reads them, and a row built from an archived copy says `snapshot_source = archive`. | `raw/<source>/<date>.json` (live), `raw/archive/<source>/<date>.json` |
-| Normalized | One row per article. Every row passes the written rules (schema validator), and weaker rows are flagged: `verified` (`gold` = hand-checked, `silver` = rules only), `label_source` (`stored` = badge only or no single NFC tag), `snapshot_conflict` / `snapshot_other_label` (snapshots disagreed; see "Redundancy"). | `data/nepfakev2.csv` |
+| Normalized | One row per article. Every row passes the written rules (schema validator), and weaker rows are flagged: `verified` (`gold` = hand-checked, `silver` = rules only), `label_source` (`stored` = no verdict read from the text: an NFC tag line without exactly one tag, or a TechPana article whose conclusion and summary name no verdict, labelled from its cover-image file name or, for 26 rows, the September 2026 scraper's value), `snapshot_conflict` / `snapshot_other_label` (snapshots disagreed; see "Redundancy"). | `data/nepfakev2.csv` |
 | Excluded | Every article left out, with one reason: `explainer`, `not_a_factcheck`, `verdict_unmappable` (no verdict found), `no_title_or_body`, `hand_checked_not_factcheck`, `validation_failed`. | `data/excluded.csv` |
 | Benchmark | `in_main_benchmark = True` if and only if `benchmark_exclusion_reason` is empty. Otherwise that column lists every reason (joined by a vertical bar): `label_<LABEL>` (not FALSE or MISLEADING), `label_source_stored` (label not read from the article text), `language_en`, `page_cut` (TechPana page still cut short after the scraper's retries). | `data/nepfakev2.csv` |
 
@@ -79,7 +79,7 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 |---|---|---|---|---|
 | `claim_text` | NFC summary box `दावी :`, else a `के … हो?` headline, else the lead / TechPana: the summary box line under `दाबी` (the box just before `निष्कर्ष`, at most 400 characters), else the post's caption quoted in the `दाबी` section, else the lead. Hand-checked rows override | 100% | Not-a-claim in a 30-row sample (seed 99): 0/12 box, 0/3 question, 2/10 caption, 4/5 fallback | Captions sometimes quote a reply or a page name; fallbacks are mostly "a video went viral"; caption and fallback rows go to the hand pass |
 | `evidence_text` | Body after the header, before the footer, without the conclusion and the summary box (TechPana `दाबी / दाबीकर्ता / तथ्य` box and `निष्कर्ष`, NFC summary box) and without any sentence with a verdict word | 100% | 0 rows with a word starting मिथ्या / भ्रामक / अपुष्ट, or the words झुटो / असत्य (tested); word counter at the majority rate (tested) | Some boilerplate (comment prompts, "read also", old NFC footer with an email, inline media links); the outlet's own name appears in most rows |
-| `label_fine` | NFC header tag line / TechPana conclusion box naming one verdict, else the lead summary. Both मिथ्या and भ्रामक named: the claim sentence decides, else MISLEADING (`conclusion_mixed`, 13 rows). Badge-only rows are out of the benchmark | 100% | 20/20 match the article (seed 404). NFC header vs its own summary box: 460/464 agree | **TechPana's headline and conclusion name different verdicts in 10 of 87 articles** where the headline names one (e.g. headline झुटो, conclusion भ्रामक; the conclusion is used). 4 NFC rows: header मिथ्या, box भ्रामक. The FALSE/MISLEADING line is not drawn consistently by the outlets themselves |
+| `label_fine` | NFC header tag line / TechPana conclusion box naming one verdict, else the lead summary. Both मिथ्या and भ्रामक named: the claim sentence decides, else MISLEADING (`conclusion_mixed`, 13 rows). Badge-only rows are out of the benchmark | 100% | 20/20 match the article (seed 404). NFC header vs its own summary box: 460/464 agree | **TechPana's headline and conclusion name different verdicts in 16 of 111 benchmark articles** where the headline names one (1 Dec 2026) (e.g. headline झुटो, conclusion भ्रामक; the conclusion is used). 4 NFC rows: header मिथ्या, box भ्रामक. The FALSE/MISLEADING line is not drawn consistently by the outlets themselves |
 | `verified` | `gold` if a person checked the label (`data_validation/reference_labels.csv`), else `silver` | 100% | — | 0 gold rows until the hand check is done |
 | `source_name` | The scraper that fetched the page | 100% | Domain matches on 940/940 | — |
 | `source_url` | The article URL, canonical (https, no query) | 100% | 0 duplicates | Not checked whether the pages are still online |
@@ -117,9 +117,11 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
    `hand_checked`). Box claims are short editorial phrases (both outlets) and
    captions are raw social-media text, so claim style differs by
    `claim_source`: report claim-only scores per outlet and source.
-5. **Claim groups are a heuristic** (rare shared words, 30 days). One
-   election-period group has 38 rows.
-6. **`stored` labels (46) are the weakest**; they are out of the benchmark
+5. **Claim groups are a heuristic** (rare shared words of the outlets'
+   summary-box claims + headline, 30 days). 34 of 40 hand-matched
+   cross-outlet pairs share a group; the 6 missed are paraphrases with few
+   shared names. Largest group: 14 rows (one election-period chain).
+6. **`stored` labels are the weakest**; they are out of the benchmark
    until hand-checked.
 7. **`topic_category`** is a keyword match on the first 500 characters.
    Use it for description only.
@@ -138,8 +140,11 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 - Raw article text is kept unchanged in `raw/`. `data/` is rebuilt from it
   by `python -m pipeline.rebuild`; a test checks that the rebuild gives the
   same bytes.
-- Verdict read from the article's own header tag (NFC) or conclusion /
-  lead summary (TechPana); `label_source` records which. Verdict words are
+- Verdict read from the article's own header tag (NFC: a printed rating
+  tag, copied one to one) or, for TechPana, which prints no rating tag,
+  from the verdict word in its last "निष्कर्ष" paragraph, else its lead
+  summary (rules in README "How the verdict is read"); `label_source`
+  records which. Verdict words are
   removed from the model inputs. Explainers and non-fact-checks are left out
   and listed in `data/excluded.csv`. Details: `CHANGELOG.md`.
 

@@ -18,6 +18,13 @@ KNOWN_PAIRS = [
     # Mahesh Basnet in Dhangadhi (7 and 8 Feb 2026)
     ("https://techpana.com/2026/155277/fact-check-misleading-two-month-old-video-viral-claiming-mahesh-basnet-beaten-in-dhangadhi",
      "https://nepalfactcheck.org/2026/02/no-evidence-mahesh-basnet-was-assaulted-in-dhangadhi/"),
+    # Found once groups use the summary-box claims (Dec 2026); missed before
+    ("https://techpana.com/2025/150099/Suresh-Rajak-shot-fake-news-spread-by-facebook-page",
+     "https://nepalfactcheck.org/2025/03/journalist-suresh-rajak-postmortem-bullet-claim-false/"),
+    ("https://techpana.com/2026/158145/fact-check-ai-generated-image-nepal-army-pointing-gun-at-protesters-sunsari",
+     "https://nepalfactcheck.org/2026/07/claim-viral-image-of-nepal-army-pointing-guns-at-civilians-from-two-meters-was-ai-edited/"),
+    ("https://techpana.com/2026/155604/factcheck-international-observers-vehicle-misrepresented-as-us-booth-capture",
+     "https://nepalfactcheck.org/2026/03/us-embassy-staff-booth-capture-claim-misleading-lalitpur-election-video/"),
 ]
 
 
@@ -33,6 +40,17 @@ def split_rows(deduped):
 def test_known_pairs_share_a_group(split_rows, a, b):
     by = {e.source_url: e for e in split_rows}
     assert by[a].claim_group_id == by[b].claim_group_id
+
+
+@pytest.mark.data
+def test_no_runaway_group(split_rows):
+    # Single-link grouping can chain unrelated claims through shared names
+    # (Dec 2026: one group of 38 election rows before the box claims were
+    # used). A group this large is almost surely a chain, not one claim.
+    from collections import Counter
+    sizes = Counter(e.claim_group_id for e in split_rows)
+    gid, n = sizes.most_common(1)[0]
+    assert n <= 20, (gid, n)
 
 
 @pytest.mark.data

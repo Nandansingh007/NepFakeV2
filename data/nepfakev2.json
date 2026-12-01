@@ -318,9 +318,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_bd473c9993",
+    "claim_group_id": "G_tp_155305",
     "split": "test",
-    "split_random": "train",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -390,7 +390,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155395",
+    "claim_group_id": "G_nfc_469fed7e40",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -462,7 +462,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_154937",
+    "claim_group_id": "G_nfc_36a2678e30",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -534,9 +534,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_153194",
+    "claim_group_id": "G_nfc_d8b36787d8",
     "split": "dev",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -1290,7 +1290,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1a2b9fca52",
+    "claim_group_id": "G_nfc_2ca08407f8",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -1398,9 +1398,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_158844",
+    "claim_group_id": "G_tp_159017",
     "split": "test",
-    "split_random": "train",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -1578,7 +1578,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_158844",
+    "claim_group_id": "G_tp_158936",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -2118,9 +2118,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "society",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_158158",
+    "claim_group_id": "G_nfc_054dc3383b",
     "split": "test",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -2154,9 +2154,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_158145",
+    "claim_group_id": "G_nfc_c3ac6154fd",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -2442,7 +2442,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_157861",
+    "claim_group_id": "G_nfc_0371d49412",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -2838,7 +2838,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_157246",
+    "claim_group_id": "G_nfc_54b236f85b",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -3198,9 +3198,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_156292",
+    "claim_group_id": "G_nfc_27f181c2c1",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -3342,7 +3342,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_868153c2f3",
+    "claim_group_id": "G_tp_156082",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -3702,7 +3702,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155801",
+    "claim_group_id": "G_nfc_d603b0fc5e",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -3918,7 +3918,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -3990,9 +3990,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -4026,9 +4026,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -4278,9 +4278,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_tp_155609",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -4350,7 +4350,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155604",
+    "claim_group_id": "G_nfc_8fc0bbdc70",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -4494,9 +4494,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155569",
+    "claim_group_id": "G_nfc_1f16aff199",
     "split": "test",
-    "split_random": "test",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -4566,7 +4566,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_469fed7e40",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -4746,7 +4746,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_469fed7e40",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -4782,9 +4782,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -4926,9 +4926,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_d9957747e1",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -4962,9 +4962,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_155482",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -4998,9 +4998,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155473",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -5034,9 +5034,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_155464",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -5142,7 +5142,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155181",
+    "claim_group_id": "G_tp_155450",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -5214,9 +5214,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -5250,9 +5250,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155398",
+    "claim_group_id": "G_nfc_959d94f825",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -5286,7 +5286,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155384",
+    "claim_group_id": "G_nfc_f353a0195c",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -5358,9 +5358,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_e6e2042070",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -5394,7 +5394,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_155359",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -5502,9 +5502,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -5610,9 +5610,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "society",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_bd473c9993",
+    "claim_group_id": "G_tp_155305",
     "split": "test",
-    "split_random": "train",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -5646,9 +5646,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -5682,9 +5682,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_c4d83935f0",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -5718,7 +5718,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_155262",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -5826,7 +5826,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -5898,9 +5898,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_tp_155237",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -5970,9 +5970,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155181",
+    "claim_group_id": "G_tp_155212",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -6042,7 +6042,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -6150,9 +6150,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_tp_155148",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -6186,7 +6186,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_155143",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -6222,7 +6222,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_06a8322f53",
+    "claim_group_id": "G_tp_155138",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -6294,7 +6294,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155122",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -6474,7 +6474,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_155052",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -6582,7 +6582,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_154927",
+    "claim_group_id": "G_nfc_d9957747e1",
     "split": "test",
     "split_random": "test",
     "schema_version": "2.0"
@@ -6618,9 +6618,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_154907",
+    "claim_group_id": "G_nfc_36a2678e30",
     "split": "test",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -6690,7 +6690,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_tp_154874",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -7554,9 +7554,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_153280",
+    "claim_group_id": "G_nfc_bd2c06eb2b",
     "split": "dev",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -7698,9 +7698,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_e7ae683440",
+    "claim_group_id": "G_tp_153081",
     "split": "dev",
-    "split_random": "test",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -7770,9 +7770,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_153061",
+    "claim_group_id": "G_nfc_1d6b565b74",
     "split": "dev",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -8238,9 +8238,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_5c737ffb20",
+    "claim_group_id": "G_tp_152226",
     "split": "dev",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -8814,7 +8814,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_151109",
+    "claim_group_id": "G_tp_150727",
     "split": "dev",
     "split_random": "train",
     "schema_version": "2.0"
@@ -8922,7 +8922,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_150850",
+    "claim_group_id": "G_nfc_9daa532286",
     "split": "dev",
     "split_random": "train",
     "schema_version": "2.0"
@@ -9462,7 +9462,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_3011fb60ff",
+    "claim_group_id": "G_tp_150177",
     "split": "dev",
     "split_random": "train",
     "schema_version": "2.0"
@@ -9642,7 +9642,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_tp_150099",
+    "claim_group_id": "G_nfc_6d26341acd",
     "split": "dev",
     "split_random": "train",
     "schema_version": "2.0"
@@ -10614,7 +10614,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1a2b9fca52",
+    "claim_group_id": "G_nfc_2ca08407f8",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -10758,7 +10758,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1a2b9fca52",
+    "claim_group_id": "G_nfc_2ca08407f8",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -10830,7 +10830,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1a2b9fca52",
+    "claim_group_id": "G_nfc_2ca08407f8",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -11946,7 +11946,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_f6e92f2327",
+    "claim_group_id": "G_nfc_15119797c1",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -12450,7 +12450,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_6557131d65",
+    "claim_group_id": "G_nfc_cec499f888",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -13242,7 +13242,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_19c40a3295",
+    "claim_group_id": "G_nfc_4f75111ca6",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -13710,7 +13710,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_d9a7b29bbf",
+    "claim_group_id": "G_nfc_54b236f85b",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -13890,9 +13890,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_e18cce7fc6",
+    "claim_group_id": "G_nfc_73cd433aad",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -14250,9 +14250,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_59c3a286da",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -14286,9 +14286,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_3cc13ff381",
+    "claim_group_id": "G_nfc_1995d6fd84",
     "split": "test",
-    "split_random": "train",
+    "split_random": "dev",
     "schema_version": "2.0"
   },
   {
@@ -14394,7 +14394,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -15078,9 +15078,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -15114,9 +15114,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -15546,7 +15546,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_bd17ef6ab6",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -15618,7 +15618,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_469fed7e40",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -15906,7 +15906,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_f353a0195c",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16014,7 +16014,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_469fed7e40",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16050,7 +16050,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_dc5d9c96ee",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16158,7 +16158,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16230,7 +16230,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1bfcd02536",
+    "claim_group_id": "G_nfc_dfa6a608e0",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16266,9 +16266,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -16302,7 +16302,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16446,7 +16446,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_3731e45b2f",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16482,9 +16482,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_6228833189",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -16662,9 +16662,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_fc2544d180",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -16698,7 +16698,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_83c1beaecb",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16734,9 +16734,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_959d94f825",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -16806,7 +16806,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16878,7 +16878,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -16950,9 +16950,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_58565ade07",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -17094,7 +17094,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17346,9 +17346,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_c4d83935f0",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -17418,7 +17418,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_88ea899b29",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17454,9 +17454,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_c63fe585f3",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -17490,7 +17490,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17598,9 +17598,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_5777c6f52c",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -17634,7 +17634,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_8c6d933f07",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17706,7 +17706,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_2b23d29314",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17778,9 +17778,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_1995d6fd84",
+    "claim_group_id": "G_nfc_a8b0cb6936",
     "split": "test",
-    "split_random": "dev",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -17814,7 +17814,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_3b4ae0df20",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17922,7 +17922,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_cee9f06606",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -17958,9 +17958,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "health",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_d9957747e1",
     "split": "test",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -18066,7 +18066,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_073d27a979",
+    "claim_group_id": "G_nfc_e1a9ed8ebf",
     "split": "test",
     "split_random": "train",
     "schema_version": "2.0"
@@ -18822,9 +18822,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_206ce65a28",
+    "claim_group_id": "G_nfc_1d6b565b74",
     "split": "dev",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -18966,9 +18966,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_f3a0cb3581",
+    "claim_group_id": "G_nfc_1d6b565b74",
     "split": "dev",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -21126,9 +21126,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_412b237e20",
+    "claim_group_id": "G_nfc_e07ad65b4e",
     "split": "dev",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -21342,7 +21342,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_3e71fbc74a",
+    "claim_group_id": "G_nfc_3af449fb4b",
     "split": "dev",
     "split_random": "train",
     "schema_version": "2.0"
@@ -21810,7 +21810,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_b36ae5907d",
+    "claim_group_id": "G_nfc_07b88446c6",
     "split": "train",
     "split_random": "train",
     "schema_version": "2.0"
@@ -21846,9 +21846,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_f7a5495284",
+    "claim_group_id": "G_nfc_fab451b63c",
     "split": "train",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -22026,9 +22026,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "technology",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_0d30ade2c4",
+    "claim_group_id": "G_nfc_98a2a9465d",
     "split": "train",
-    "split_random": "test",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -22566,7 +22566,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_5b1fa0f254",
+    "claim_group_id": "G_nfc_b650e661fe",
     "split": "train",
     "split_random": "train",
     "schema_version": "2.0"
@@ -23646,7 +23646,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "society",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_5d1964a594",
+    "claim_group_id": "G_nfc_6609971213",
     "split": "train",
     "split_random": "train",
     "schema_version": "2.0"
@@ -23790,9 +23790,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_53b01d46c2",
+    "claim_group_id": "G_nfc_2921300a06",
     "split": "train",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -24258,7 +24258,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_7792120456",
+    "claim_group_id": "G_nfc_6e0c0a387a",
     "split": "train",
     "split_random": "test",
     "schema_version": "2.0"
@@ -24294,9 +24294,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "environment",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_eb881d71e6",
+    "claim_group_id": "G_nfc_2921300a06",
     "split": "train",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -24330,9 +24330,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "politics",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_6f61989438",
+    "claim_group_id": "G_nfc_f8b95e0b1c",
     "split": "train",
-    "split_random": "dev",
+    "split_random": "train",
     "schema_version": "2.0"
   },
   {
@@ -26958,7 +26958,7 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "other",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_302b6f5b08",
+    "claim_group_id": "G_nfc_a8b9d07f17",
     "split": "train",
     "split_random": "train",
     "schema_version": "2.0"
@@ -33114,9 +33114,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "health",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_08209735c2",
+    "claim_group_id": "G_nfc_2299d636e2",
     "split": "train",
-    "split_random": "train",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {
@@ -34014,9 +34014,9 @@
     "label_basis": "fact_checker_verdict",
     "topic_category": "health",
     "annotator_notes": "",
-    "claim_group_id": "G_nfc_f621467cd0",
+    "claim_group_id": "G_nfc_18c2994b20",
     "split": "train",
-    "split_random": "dev",
+    "split_random": "test",
     "schema_version": "2.0"
   },
   {

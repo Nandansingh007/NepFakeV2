@@ -4,6 +4,18 @@ Changes to the NepFakeV2 normalized dataset (`data/`) and its schema.
 The raw layer (`raw/`) is never edited; corrections are re-derived from the
 saved article text. Weekly data updates (new articles only) are not listed.
 
+## 2.0, before the release (2026-12-01, claim groups)
+
+- **Claim groups use the summary-box claims.** `claim_group_id` now compares
+  the outlet's own box claim (TechPana `दाबी` box line, NFC `दावी :` line or
+  `के … हो?` headline, read from `conclusion_text`, so a hand-written
+  `claim_text` never moves a group) + headline; the lead claim only where
+  there is no box. Hand-matched cross-outlet pairs in one group: 25 → 34 of
+  40. The largest group (a chain of unrelated election claims through shared
+  names) shrinks from 38 to 14 rows.
+- Effect on the 1 Dec data: 117 rows change `claim_group_id`, 55 rows change
+  `split_random`; the time split, labels and benchmark membership do not.
+
 ## 2.0, before the release (2026-12-01, TechPana summary box)
 
 - **TechPana summary box.** Most TechPana articles (254 of 277, every month
