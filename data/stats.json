@@ -1,9 +1,9 @@
 {
-  "last_updated": "2026-12-01T13:47:20.601145+00:00",
-  "total_examples": 947,
-  "total_including_unknown": 974,
+  "last_updated": "2026-12-07T08:00:04.320241+00:00",
+  "total_examples": 949,
+  "total_including_unknown": 977,
   "excluded": {
-    "explainer": 22,
+    "explainer": 23,
     "not_a_factcheck": 4,
     "verdict_unmappable": 1
   },
@@ -13,32 +13,32 @@
       "pct": "1.7%"
     },
     "FALSE_MISLEADING": {
-      "count": 904,
+      "count": 906,
       "pct": "95.5%"
     },
     "UNVERIFIED": {
       "count": 27,
-      "pct": "2.9%"
+      "pct": "2.8%"
     }
   },
   "source_distribution": {
     "nepalfactcheck": {
-      "count": 670,
-      "pct": "70.7%"
+      "count": 672,
+      "pct": "70.8%"
     },
     "techpana": {
       "count": 277,
-      "pct": "29.3%"
+      "pct": "29.2%"
     }
   },
   "topic_distribution": {
     "politics": {
-      "count": 470,
+      "count": 471,
       "pct": "49.6%"
     },
     "other": {
       "count": 226,
-      "pct": "23.9%"
+      "pct": "23.8%"
     },
     "technology": {
       "count": 98,
@@ -57,20 +57,20 @@
       "pct": "2.3%"
     },
     "economy": {
-      "count": 12,
-      "pct": "1.3%"
+      "count": 13,
+      "pct": "1.4%"
     }
   },
   "date_range": {
     "oldest": "2020-03-13",
-    "newest": "2026-11-29",
-    "total_with_date": 947,
+    "newest": "2026-12-03",
+    "total_with_date": 949,
     "total_without_date": 0
   },
   "label_source_distribution": {
     "nfc_header": {
-      "count": 667,
-      "pct": "70.4%"
+      "count": 669,
+      "pct": "70.5%"
     },
     "conclusion": {
       "count": 204,
@@ -95,16 +95,16 @@
   },
   "label_fine_distribution": {
     "MISLEADING": {
-      "count": 551,
+      "count": 552,
       "pct": "58.2%"
     },
     "FALSE": {
-      "count": 353,
+      "count": 354,
       "pct": "37.3%"
     },
     "UNVERIFIED": {
       "count": 27,
-      "pct": "2.9%"
+      "pct": "2.8%"
     },
     "TRUE": {
       "count": 16,
@@ -113,8 +113,8 @@
   },
   "label_fine_by_source": {
     "nepalfactcheck": {
-      "MISLEADING": 366,
-      "FALSE": 274,
+      "MISLEADING": 367,
+      "FALSE": 275,
       "UNVERIFIED": 22,
       "TRUE": 8
     },
@@ -126,24 +126,24 @@
     }
   },
   "claim_source_distribution": {
-    "claim_box": 779,
+    "claim_box": 780,
     "headline_question": 59,
     "lead": 49,
     "claim_caption": 30,
     "headline": 21,
     "lead_quote": 8,
-    "claim_section": 1
+    "claim_section": 2
   },
   "language_distribution": {
-    "ne": 940,
+    "ne": 942,
     "en": 7
   },
   "date_precision_distribution": {
-    "day": 946,
+    "day": 948,
     "year": 1
   },
   "language": {
-    "nepali_script": 940,
+    "nepali_script": 942,
     "nepali_pct": "99.3%"
   },
   "quality": {
