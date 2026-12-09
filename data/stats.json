@@ -1,10 +1,11 @@
 {
-  "last_updated": "2026-12-07T08:00:04.320241+00:00",
-  "total_examples": 949,
+  "last_updated": "2026-12-09T09:28:05.223964+00:00",
+  "total_examples": 948,
   "total_including_unknown": 977,
   "excluded": {
     "explainer": 23,
     "not_a_factcheck": 4,
+    "hand_checked_not_factcheck": 1,
     "verdict_unmappable": 1
   },
   "label_distribution": {
@@ -13,7 +14,7 @@
       "pct": "1.7%"
     },
     "FALSE_MISLEADING": {
-      "count": 906,
+      "count": 905,
       "pct": "95.5%"
     },
     "UNVERIFIED": {
@@ -24,83 +25,91 @@
   "source_distribution": {
     "nepalfactcheck": {
       "count": 672,
-      "pct": "70.8%"
+      "pct": "70.9%"
     },
     "techpana": {
-      "count": 277,
-      "pct": "29.2%"
+      "count": 276,
+      "pct": "29.1%"
     }
   },
   "topic_distribution": {
     "politics": {
-      "count": 471,
-      "pct": "49.6%"
+      "count": 477,
+      "pct": "50.3%"
     },
     "other": {
-      "count": 226,
-      "pct": "23.8%"
+      "count": 234,
+      "pct": "24.7%"
     },
     "technology": {
-      "count": 98,
-      "pct": "10.3%"
+      "count": 87,
+      "pct": "9.2%"
     },
     "health": {
       "count": 72,
       "pct": "7.6%"
     },
     "environment": {
-      "count": 47,
-      "pct": "5.0%"
+      "count": 44,
+      "pct": "4.6%"
     },
     "society": {
-      "count": 22,
-      "pct": "2.3%"
+      "count": 23,
+      "pct": "2.4%"
     },
     "economy": {
-      "count": 13,
-      "pct": "1.4%"
+      "count": 11,
+      "pct": "1.2%"
     }
   },
   "date_range": {
     "oldest": "2020-03-13",
     "newest": "2026-12-03",
-    "total_with_date": 949,
+    "total_with_date": 948,
     "total_without_date": 0
   },
   "label_source_distribution": {
     "nfc_header": {
-      "count": 669,
-      "pct": "70.5%"
+      "count": 656,
+      "pct": "69.2%"
     },
     "conclusion": {
-      "count": 204,
-      "pct": "21.5%"
+      "count": 196,
+      "pct": "20.7%"
     },
     "stored": {
-      "count": 37,
-      "pct": "3.9%"
+      "count": 36,
+      "pct": "3.8%"
     },
     "summary": {
       "count": 15,
       "pct": "1.6%"
     },
-    "conclusion_mixed": {
+    "tp_conflict": {
+      "count": 14,
+      "pct": "1.5%"
+    },
+    "nfc_conflict": {
       "count": 13,
       "pct": "1.4%"
     },
     "conclusion_claim": {
-      "count": 11,
-      "pct": "1.2%"
+      "count": 10,
+      "pct": "1.1%"
+    },
+    "conclusion_mixed": {
+      "count": 8,
+      "pct": "0.8%"
     }
   },
   "label_fine_distribution": {
     "MISLEADING": {
-      "count": 552,
-      "pct": "58.2%"
+      "count": 550,
+      "pct": "58.0%"
     },
     "FALSE": {
-      "count": 354,
-      "pct": "37.3%"
+      "count": 355,
+      "pct": "37.4%"
     },
     "UNVERIFIED": {
       "count": 27,
@@ -119,31 +128,31 @@
       "TRUE": 8
     },
     "techpana": {
-      "MISLEADING": 185,
-      "FALSE": 79,
+      "MISLEADING": 183,
+      "FALSE": 80,
       "TRUE": 8,
       "UNVERIFIED": 5
     }
   },
   "claim_source_distribution": {
-    "claim_box": 780,
-    "headline_question": 59,
-    "lead": 49,
-    "claim_caption": 30,
+    "claim_box": 809,
+    "headline_question": 58,
+    "lead": 46,
     "headline": 21,
-    "lead_quote": 8,
-    "claim_section": 2
+    "lead_quote": 7,
+    "claim_caption": 6,
+    "claim_section": 1
   },
   "language_distribution": {
-    "ne": 942,
+    "ne": 941,
     "en": 7
   },
   "date_precision_distribution": {
-    "day": 948,
+    "day": 947,
     "year": 1
   },
   "language": {
-    "nepali_script": 942,
+    "nepali_script": 941,
     "nepali_pct": "99.3%"
   },
   "quality": {

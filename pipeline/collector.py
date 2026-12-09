@@ -307,6 +307,14 @@ def run_collector(full: bool = False) -> None:
         if changed:
             logger.warning(f"{changed} re-scraped articles changed label_fine "
                            f"(see the dedup report; the test gate allows 10%)")
+        import pandas as pd
+        from config.settings import DATA_DIR
+        _r = pd.read_csv(DATA_DIR / "nepfakev2.csv", usecols=["review_reasons"],
+                         keep_default_na=False)["review_reasons"]
+        _n = int(_r.str.contains("rule_check_failed").sum())
+        if _n:
+            logger.warning(f"{_n} rows break a written rule (rule_check_failed); "
+                           f"see data/verify_by_hand.json")
         b = dataset_stats.get("_build", {})
         if b.get("kept_older") or b.get("newer_excluded"):
             logger.warning(f"older snapshot kept for {b.get('kept_older', 0)} degraded and "

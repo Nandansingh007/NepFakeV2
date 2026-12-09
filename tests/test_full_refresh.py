@@ -136,7 +136,9 @@ def test_benchmark_reasons(args, expected):
 
 def test_cut_page_is_kept_but_left_out_of_the_benchmark():
     from pipeline.normalizer import normalize_article
-    body = LEAD + CUT_TAIL + "\nनिष्कर्ष\nदाबी भ्रामक हो ।\n"
+    # (evidence over EVIDENCE_MIN_CHARS, so the row needs no hand review)
+    filler = "भिडिओमा देखिएका व्यक्ति र स्थानबारे विभिन्न स्रोतबाट थप जानकारी खोजियो ।\n" * 6
+    body = LEAD + filler + CUT_TAIL + "\nनिष्कर्ष\nदाबी भ्रामक हो ।\n"
     raw = {"source_name": "techpana", "source_url": "https://techpana.com/2026/155084/slug",
            "title": "फ्याक्टचेक: बालेनलाई धम्की दिने पक्राउ परेको दाबी", "body_text": body,
            "raw_verdict_text": "भ्रामक", "date_published": "माघ ८, २०८२ १०:३२",

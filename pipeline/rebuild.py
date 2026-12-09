@@ -131,6 +131,12 @@ def main() -> None:
     print(f"claim_source: {stats.get('claim_source_distribution')}")
     if b["id_map_rows"]:
         print(f"wrote data/{ID_MAP_FILE} ({b['id_map_rows']} old IDs)")
+    _r = pd.read_csv(DATA_DIR / "nepfakev2.csv", usecols=["example_id", "review_reasons"],
+                     keep_default_na=False)
+    _f = _r[_r["review_reasons"].str.contains("rule_check_failed")]["example_id"].tolist()
+    print(f"rows to check by hand: {(_r['review_reasons'] != '').sum()} "
+          f"(data/verify_by_hand.json), of which the separate rule check caught {len(_f)}"
+          + (f": {', '.join(_f[:10])}" if _f else ""))
     print("label_source:")
     for source, v in stats.get("label_source_distribution", {}).items():
         print(f"  {source:<17} {v['count']:>4}  {v['pct']}")

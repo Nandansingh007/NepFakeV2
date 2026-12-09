@@ -76,7 +76,8 @@ def test_benchmark_reasons_follow_the_written_rule(layers):
     from pipeline.normalizer import benchmark_reasons
     d, _ = layers
     for r in d.itertuples():
-        expected = benchmark_reasons(r.label_fine, r.label_source, r.language)
+        expected = benchmark_reasons(r.label_fine, r.label_source, r.language,
+                                     needs_review=str(r.needs_review) == "True")
         # page_cut comes from raw (page_complete) and is not repeated here
         got = "|".join(p for p in r.benchmark_exclusion_reason.split("|") if p and p != "page_cut")
         assert got == expected, (r.source_url, got, expected)

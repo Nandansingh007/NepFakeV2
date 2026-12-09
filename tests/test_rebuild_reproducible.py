@@ -16,7 +16,8 @@ def test_rebuild_reproduces_committed_files(tmp_path):
     from pipeline.rebuild import build_dataset
     stats = json.loads(Path("data/stats.json").read_text(encoding="utf-8"))
     build_dataset(out_dir=tmp_path, fixed_timestamp=stats["last_updated"], update_readme=False)
-    for name in ("nepfakev2.csv", "nepfakev2.json", "excluded.csv", "stats.json"):
+    for name in ("nepfakev2.csv", "nepfakev2.json", "excluded.csv", "stats.json",
+                 "verify_by_hand.json", "decisions.jsonl"):
         new = (tmp_path / name).read_bytes()
         old = Path("data", name).read_bytes()
         assert new == old, f"data/{name} is not what the code builds from raw/: run python -m pipeline.rebuild"

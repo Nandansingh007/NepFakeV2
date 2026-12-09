@@ -153,7 +153,8 @@ def test_every_label_source_is_documented():
     from scrapers.techpana import resolve_verdict  # noqa: F401
     assert set(LABEL_SOURCES) == {
         "nfc_header", "conclusion", "conclusion_claim", "conclusion_mixed", "summary", "stored",
-        "hand_checked"}   # 2.0: set only from data_validation/reference_labels.csv
+        "hand_checked",   # 2.0: set only from data_validation/reference_labels.csv
+        "nfc_conflict", "tp_conflict"}   # Dec 2026: the outlet's two verdicts disagree
 
 
 # -----------------------------------------------------------------------------
@@ -213,8 +214,9 @@ def test_every_record_has_a_valid_label_source(normalized):
 def test_label_source_per_source(normalized):
     nfc = {e.label_source for e in normalized if e.source_name == "nepalfactcheck"}
     tp = {e.label_source for e in normalized if e.source_name == "techpana"}
-    assert nfc <= {"nfc_header", "stored"}
-    assert tp <= {"conclusion", "conclusion_claim", "conclusion_mixed", "summary", "stored"}
+    assert nfc <= {"nfc_header", "nfc_conflict", "stored", "hand_checked"}
+    assert tp <= {"conclusion", "conclusion_claim", "conclusion_mixed", "summary", "stored",
+                  "tp_conflict", "hand_checked"}
 
 
 @pytest.mark.data
@@ -227,9 +229,9 @@ def test_label_source_per_source(normalized):
         # stored भ्रामक, conclusion says साँचो/सही: REAL
         ("https://techpana.com/2026/159240/fact-check-harka-sampang-first-wife-divorce-property-case",
          "conclusion", "REAL"),
-        # "दाबी पूर्णतः भ्रामक र मिथ्या हो"
+        # "दाबी पूर्णतः भ्रामक र मिथ्या हो", lead "मिथ्या" -> tp_conflict (9 Dec 2026)
         ("https://techpana.com/2026/159019/swornim-wagle-statue-viral-image-ai-generated-fact-check",
-         "conclusion_mixed", "FALSE_MISLEADING"),
+         "tp_conflict", "FALSE_MISLEADING"),
         # no verdict word in the conclusion; summary "दाबी भ्रामक"; stored अपुष्ट
         ("https://techpana.com/2025/149828/techpana-factcheck-mustang-uranium-claim-false",
          "summary", "FALSE_MISLEADING"),

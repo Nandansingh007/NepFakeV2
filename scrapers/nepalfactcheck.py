@@ -93,6 +93,53 @@ def extract_verdict_from_header(body_text: str, title: str = "") -> Optional[str
     return found[0] if len(found) == 1 else None
 
 
+# NFC states its verdict a second time in the article text: the box
+# "तथ्य : <verdict> …" line(s), and the lead "यो/उक्त दावी <verdict> …".
+# Used to cross-check the header tag (Dec 2026: 6 benchmark rows had tag
+# मिथ्या while their own text said भ्रामक, or named a second verdict).
+# The box heading is also written "तथ्य/निष्कर्ष :", "तथ्यजाँच :" (164 NFC
+# articles), with the colon or the verdict on the next line; and the lead
+# also says "यो दावी गलत छ" (= FALSE, FIELD_RULES.md "Words"). Audit 9 Dec
+# 2026: 3 benchmark rows with a second verdict were missed before.
+NFC_FACT_LINE = re.compile(
+    r"(?:^|\n)\s*(?:तथ्य\s*जाँ+च|तथ्यजाँ+च|तथ्य)(?:\s*/\s*नि[ष्श]्कर्ष)?\s*\n?\s*[:ः]\s*\n?\s*([^\n]{0,200})")
+NFC_LEAD_VERDICT = re.compile(
+    r"(?:यो|उक्त)\s*दा[वब]ी\s*(?:पनि\s*)?(मिथ्या|भ्रामक|अपुष्ट|सही|झुटो|झूटो|गलत)")
+_FIRST_VERDICT = re.compile(r"मिथ्या|भ्रामक|अपुष्ट|सही|झुटो|झूटो")
+# "आंशिक रूपमा सही" (partly true) is NFC's wording for a MISLEADING finding,
+# not a TRUE verdict
+_PARTLY_TRUE = re.compile(r"आंशिक\s*(?:रूपमा|रुपमा)?\s*सही")
+_TEXT_TO_TAG = {"मिथ्या": "मिथ्या सूचना", "झुटो": "मिथ्या सूचना", "झूटो": "मिथ्या सूचना",
+                "गलत": "मिथ्या सूचना",
+                "भ्रामक": "भ्रामक सूचना", "अपुष्ट": "अपुष्ट सूचना", "सही": "सही सूचना"}
+
+
+def text_verdicts(body_text: str) -> set:
+    """Verdicts (as tag phrases) NFC names in its own text: the first verdict
+    word of each box "तथ्य :" line, and the lead "यो दावी <verdict>"."""
+    found = set()
+    for m in NFC_FACT_LINE.finditer(body_text or ""):
+        v = _FIRST_VERDICT.search(_PARTLY_TRUE.sub("", m.group(1)))
+        if v:
+            found.add(_TEXT_TO_TAG[v.group(0)])
+    text = body_text or ""
+    for m in NFC_LEAD_VERDICT.finditer(text):
+        rest = text[m.end():m.end() + 40]
+        rest = rest[:min([i for i in (rest.find("।"), rest.find("\n")) if i != -1] or [len(rest)])]
+        if "?" in rest or re.search(r"नभएको|होइन|हैन|छैन|नरहेको|हुँदैन", rest):
+            continue           # "के यो दावी सही हो ?", "उक्त दावी सही नभएको …"
+        if m.group(1) == "गलत" and not re.match(
+                r"\s*(?:छ|हो|देखियो|देखिएको|रहेको|पुष्टि|ठहर)", rest):
+            continue           # only "दावी गलत छ/हो/देखियो"; not "गलत सन्दर्भ"
+        found.add(_TEXT_TO_TAG[m.group(1)])
+    return found
+
+
+def tag_conflicts_with_text(tag: str, body_text: str) -> bool:
+    """True if the article text names a verdict other than its header tag."""
+    return bool(text_verdicts(body_text) - {tag})
+
+
 def is_explainer(body_text: str, title: str = "") -> bool:
     """Explainers (tag "एक्सप्लेनर") explain a topic and check no claim.
     A tag line that also carries "तथ्यजाँच" is a fact-check written in

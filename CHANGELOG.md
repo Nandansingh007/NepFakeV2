@@ -4,6 +4,88 @@ Changes to the NepFakeV2 normalized dataset (`data/`) and its schema.
 The raw layer (`raw/`) is never edited; corrections are re-derived from the
 saved article text. Weekly data updates (new articles only) are not listed.
 
+## 2.0, before the release (2026-12-09, box heading)
+
+- The heading "तथ्यजाँच" / "तथ्य जाँच" right above the summary box now
+  goes with the box into `conclusion_text` instead of staying as the last
+  line of `evidence_text` (7 rows: 6 NFC, 1 TechPana). The separate rule
+  check now also catches that heading without a colon. Labels and claims do
+  not change.
+
+## 2.0, before the release (2026-12-09, separate rule check)
+
+- `pipeline/rule_checks.py` checks every row against FIELD_RULES.md with its
+  own patterns (it may not reuse the cleaning code's patterns). A row it
+  catches gets the review code `rule_check_failed` and is listed in
+  `data/verify_by_hand.json` with what was caught (`rules_broken`, also in
+  `decisions.jsonl`). Labels and text do not change.
+
+## 2.0, before the release (2026-12-09, audit fixes)
+
+An independent check of every row against [FIELD_RULES.md](FIELD_RULES.md)
+found rows that broke the written rules. Labels do not change.
+
+- **More of the answer leaves the evidence.** The desk's own result is found
+  in any word order (outlet name + checking word + result verb in one
+  sentence), and up to two result sentences right after it in the lead
+  ("भिडियो नेपालको नभई भारतको हो।") move to `conclusion_text` too. A
+  "made by AI" finding in any wording ("उक्त भिडिओ पनि एआईले नै तयार पारेको
+  हो") counts as a finding stated as a fact.
+- **Label cross-check reads every box form.** NFC's second statement is also
+  read from `तथ्य/निष्कर्ष :` and `तथ्यजाँच :` boxes, with the verdict on the
+  next line, and from "यो दावी गलत छ" (= मिथ्या); "आंशिक रूपमा सही" is not
+  read as TRUE. TechPana's lead is also checked against a mixed conclusion
+  (`conclusion_mixed`). Disagreeing rows become `nfc_conflict` /
+  `tp_conflict` and leave the benchmark until hand-labelled.
+- **NFC claimant spellings.** `दावी कर्ता`, `दाविकर्ता`, `दावी गर्ने` end the
+  box claim and give the claimant (they were glued to the claim before).
+  A `दावी :` line left in NFC evidence is now a `contract_violation`.
+- **Decision log.** `data/decisions.jsonl`: one line per row with the label's
+  readings, the claim steps tried and why each was refused, and every piece
+  of text taken out of the evidence with its reason.
+- DATASHEET.md: exclusion reasons completed, counts that came from the
+  benchmark removed (published at the freeze).
+
+## 2.0, before the release (2026-12-09, field rules)
+
+Every rule, per field and per outlet, in plain words:
+[FIELD_RULES.md](FIELD_RULES.md). Effect on the 7 Dec data: 948 rows (158822
+removed by hand: TechPana fact-checking NepalFactCheck's fact-check).
+Benchmark counts are published at the v2.0 freeze.
+
+- **TechPana's new URLs.** TechPana links articles as `/ne/articles/<slug>/`
+  since Dec 2026; the scraper dropped every such link and reported
+  "success, 0 new". Both address forms are now accepted, and the slug is the
+  article's identity (`canonical_url`), so an article fetched under its new
+  address keeps its old numeric `example_id`. New articles with no number get
+  `NF2_tp_s<hash>`.
+- **Box claim.** The summary-box claim (both outlets) may contain a negation
+  (छैन, होइन): the box quotes the claimant. Verdict words and finding words
+  (पुरानो, नक्कली …) still reject it. TechPana limit 400 -> 700 characters.
+  Caption quotes match in pairs and are not taken from the desk's own
+  sources. 31 claims change.
+- **TechPana sidebar and box.** The sidebar is cut only at a heading line
+  (ordinary sentences with "सम्बन्धित समाचार" / "टिप्पणीहरू" cut 11 evidences,
+  and 151925's conclusion: its label is now FALSE, read from the conclusion).
+  The box is found with `:`, a zero-width joiner, the claimant before the
+  claim, or without a claimant line or `निष्कर्ष`.
+- **The answer leaves the evidence.** Sentences in which the outlet reports
+  its result ("…ले गरेको तथ्य जाँचमा … पुष्टि भएको छ") or states the finding
+  as a fact ("… भिडियो पुरानो हो") move to `conclusion_text`, as do verdict
+  sentences split over lines. `conclusion_text` is now everything taken out
+  of the evidence (now empty only where the article states no answer).
+  287 evidences change.
+- **Label cross-check.** NFC: header tag vs the box `तथ्य :` line and the
+  lead "यो दावी <verdict>". TechPana: conclusion vs the lead's finding
+  sentence. A disagreement sets `label_source` `nfc_conflict` /
+  `tp_conflict` (label unchanged) and takes the row out of the benchmark:
+  9 NFC + 9 TechPana rows.
+- **needs_review.** New columns `needs_review`, `review_reasons`
+  (config `REVIEW_REASONS`) and file `data/verify_by_hand.json`, rewritten on
+  every build. A flagged row is out of the benchmark until a hand entry
+  settles it. 73 rows (36 stored, 21 weak claims, 18 label conflicts, 13
+  answer still in evidence).
+
 ## 2.0, before the release (2026-12-01, claim groups)
 
 - **Claim groups use the summary-box claims.** `claim_group_id` now compares
@@ -225,7 +307,16 @@ conclusion 191, stored 46, conclusion_mixed 23, summary 17. Left out
 
 ## 1.0 (2026-10-11 data corrections)
 
-See "Data corrections" in README.md: NepalFactCheck verdicts from the header
-tag (39 fixed), TechPana verdicts from the conclusion (8 labels fixed),
-TechPana dates from the article's own date line (145 fixed), explainers and
-non-fact-checks excluded.
+An audit against each article's own text found five scraper errors
+(commits 770f96f, 8a37091). The raw layer is unchanged; the normalized layer
+rebuilds labels from the saved article text.
+
+| Problem | Affected | Correction |
+|---|---|---|
+| NepalFactCheck verdict read from a sidebar article's icon | 39 of 677 (33 false/misleading stored as REAL) | Verdict from the article's own header tag |
+| TechPana verdict read from any image; conclusion cut off by an in-article related-news box | 8 of 271 (7 REAL, 1 UNVERIFIED stored as FALSE_MISLEADING) | Verdict from the article's own conclusion, negations handled |
+| TechPana date taken from the sidebar | 145 of 275 | Date from the article's own date line |
+| NepalFactCheck explainers (एक्सप्लेनर) stored as REAL | 17 | Excluded: they explain a topic and check no claim |
+| TechPana non-fact-check articles | 4 | Excluded by the fact-check filter |
+
+Normalized examples went from 952 to 931 on the same raw data.

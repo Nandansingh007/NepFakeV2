@@ -36,9 +36,10 @@ def test_reads_blind_sheet_columns_and_skips_blank(tmp_path):
                          "https://www.techpana.com/2026/1/a/,misleading,\n"
                          "https://techpana.com/2026/2/b,,\n"
                          "https://techpana.com/2026/3/c,BOTH,x\n")
+    from utils.helpers import canonical_url     # TechPana: keyed by slug (Dec 2026)
     assert load_reference_labels(p) == {
-        "https://techpana.com/2026/1/a": "MISLEADING",
-        "https://techpana.com/2026/3/c": "BOTH"}
+        canonical_url("https://techpana.com/2026/1/a"): "MISLEADING",
+        canonical_url("https://techpana.com/2026/3/c"): "BOTH"}
 
 
 def test_unknown_label_is_an_error(tmp_path):

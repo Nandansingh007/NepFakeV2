@@ -96,7 +96,8 @@ class _FakeScraper(BaseScraper):
                           raw_verdict_text="", date_published="", date_scraped="2026-11-28")
 
     def known_urls(self):
-        return {u.rstrip("/"): u for u in self._known}
+        from utils.helpers import canonical_url      # as BaseScraper.known_urls
+        return {canonical_url(u): u for u in self._known}
 
 
 def test_paginate_fetches_each_url_once_and_refetches_unlisted(monkeypatch):

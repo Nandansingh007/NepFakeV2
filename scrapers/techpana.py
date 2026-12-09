@@ -197,13 +197,21 @@ FACTCHECK_INDICATORS = [
 ]
 
 
+# A sidebar heading is a whole line: the marker alone, or "पछिल्लो
+# अध्यावधिक: <date>". Until Dec 2026 the markers were found anywhere, and
+# ordinary sentences ("सम्बन्धित समाचारहरू खोज्ने प्रयास गर्‍यौँ", "विभिन्न
+# टिप्पणीहरू भइरहेका छन्") cut the evidence of 11 benchmark rows (155071 kept
+# 311 of ~7,200 characters) and the conclusion of 151925 (label lost).
+SIDEBAR_LINE = re.compile(
+    r"(?:^|\n)[ \t]*(?:(?:" + "|".join(re.escape(m) for m in SIDEBAR_MARKERS
+                                    if m != "पछिल्लो अध्यावधिक")
+    + r")[ \t]*(?=\n|$)|पछिल्लो अध्यावधिक[ \t]*[:ः])")
+
+
 def strip_sidebar(text: str) -> str:
-    """Remove sidebar/related content to prevent false positives."""
-    for marker in SIDEBAR_MARKERS:
-        idx = text.find(marker)
-        if idx != -1:
-            text = text[:idx]
-    return text
+    """Cut the text at the first sidebar heading line (see SIDEBAR_LINE)."""
+    m = SIDEBAR_LINE.search(text or "")
+    return text[:m.start()] if m else text
 
 
 def strip_shares_prefix(text: str) -> str:
@@ -452,6 +460,25 @@ def resolve_verdict(body_text: str, fallback: str = "") -> tuple[str, str]:
     return fallback, "stored"
 
 
+def lead_conflicts_with_conclusion(body_text: str, verdict: str, label_source: str) -> bool:
+    """Cross-check (Dec 2026): TechPana states its verdict twice, in the lead
+    ("तर, टेकपाना फ्याक्टचेक डेस्कको तथ्यजाँचमा यो दाबी झुटो पुष्टि भएको छ")
+    and in the conclusion. True if the lead names exactly one verdict and it
+    is not the one the conclusion gave. (7 Dec data: 8 benchmark rows, e.g.
+    156554: lead झुटो, conclusion भ्रामक.) Only for labels read from the
+    conclusion; a "summary" label IS the lead. Also for conclusion_mixed
+    (audit 9 Dec 2026: 4 benchmark rows said "भ्रामक तथा मिथ्या" in the
+    conclusion, MISLEADING by rule, while the lead said only मिथ्या/झुटो).
+    Compared as labels, so lead झुटो and conclusion मिथ्या agree."""
+    if label_source not in ("conclusion", "conclusion_claim", "conclusion_mixed"):
+        return False
+    lead = extract_verdict_from_summary(body_text)
+    if not lead:
+        return False
+    from pipeline.label_mapper import map_verdict_fine
+    return map_verdict_fine(lead) != map_verdict_fine(verdict)
+
+
 # =============================================================================
 # TECHPANA SCRAPER
 # =============================================================================
@@ -494,8 +521,12 @@ class TechpanaScraper(BaseScraper):
             href = a["href"]
             url = href if href.startswith("http") else urljoin("https://techpana.com", href)
 
-            # Filter to Nepali fact-check URLs only
-            if not re.search(r"/\d{4}/\d+/", url):
+            # Filter to Nepali article URLs only. TechPana links use
+            # /ne/articles/<slug>/ since Dec 2026 (before: /2026/159798/<slug>);
+            # the old filter dropped every new link and the 30 Nov and 7 Dec
+            # runs reported "success, 0 new articles".
+            if not (re.search(r"techpana\.com/\d{4}/\d+/", url)
+                    or re.search(r"techpana\.com/ne/articles/[^/?#]+", url)):
                 return
             if "factcheck_eng" in url or "/english/" in url:
                 return

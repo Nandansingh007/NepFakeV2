@@ -89,6 +89,10 @@ def export(examples: list[NepFakeV2Example], exclusions: list[dict] = None,
         json.dump(records, f, ensure_ascii=False, indent=2)
     logger.info(f"Exported JSON: {json_path} ({len(records)} records)")
 
+    # --- Rows to check by hand (Dec 2026) ---
+    write_verify_by_hand(exportable, out / "verify_by_hand.json")
+    write_decisions(exportable, out / "decisions.jsonl")
+
     # --- Compute and export stats ---
     # Pass full examples list so unknowns appear in label_distribution
     excluded_path = out / "excluded.csv"
@@ -105,6 +109,53 @@ def export(examples: list[NepFakeV2Example], exclusions: list[dict] = None,
     logger.info(f"Exported stats: {stats_path}")
 
     return stats
+
+
+def write_decisions(examples, path) -> int:
+    """data/decisions.jsonl: one line per exported row, every decision the
+    build made for it (FIELD_RULES.md, "Decision log"). Rewritten on every
+    build; sorted by example_id so two builds give the same bytes."""
+    rows = [getattr(e, "_decisions", None) for e in examples]
+    rows = sorted((r for r in rows if r), key=lambda r: r["example_id"])
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    logger.info(f"Exported decision log: {path} ({len(rows)} records)")
+    return len(rows)
+
+
+def write_verify_by_hand(examples, path) -> int:
+    """data/verify_by_hand.json: every row with needs_review, with what a
+    person must check. Rewritten on every build, so it always lists exactly
+    the rows still waiting for a hand entry. Returns the number of rows."""
+    from config.settings import REVIEW_REASONS
+    rows = []
+    for e in examples:
+        if not e.needs_review:
+            continue
+        codes = [c for c in e.review_reasons.split("|") if c]
+        rows.append({
+            "example_id": e.example_id,
+            "source_name": e.source_name,
+            "source_url": e.source_url,
+            "date_published": e.date_published,
+            "review_reasons": codes,
+            "what_to_do": [REVIEW_REASONS.get(c, "") for c in codes],
+            "rules_broken": (getattr(e, "_decisions", None) or {}).get("rules_broken", []),
+            "headline": e.headline,
+            "label_fine": e.label_fine,
+            "label_source": e.label_source,
+            "claim_text": e.claim_text,
+            "claim_source": e.claim_source,
+            "claimant": e.claimant,
+            "conclusion_text": e.conclusion_text,
+            "evidence_start": e.evidence_text[:600],
+        })
+    rows.sort(key=lambda r: (r["review_reasons"], r["example_id"]))
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=2)
+    logger.info(f"Exported rows to check by hand: {path} ({len(rows)} records)")
+    return len(rows)
 
 
 def compute_stats(examples: list[NepFakeV2Example], exclusions: list[dict] = None) -> dict:

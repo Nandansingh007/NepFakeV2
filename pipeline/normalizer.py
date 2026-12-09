@@ -29,18 +29,21 @@ from typing import Optional
 from urllib.parse import urlparse
 
 from config.settings import (RAW_DIRS, SCHEMA_VERSION, BENCHMARK_EXCLUDED_SOURCES,
-                             LABEL_FINE_TO_COARSE, LABELS)
+                             LABEL_FINE_TO_COARSE, LABELS, EVIDENCE_MIN_CHARS)
 from schema.schema import NepFakeV2Example, make_example_id
 from schema.validator import validate_batch
 from pipeline.label_mapper import map_verdict, map_verdict_fine
+from pipeline import rule_checks
 from pipeline.claim_extractor import extract_claim, extract_claimant, extract_platform
 from pipeline.claims_reference import load_claims
-from pipeline.evidence_cleaner import clean_evidence
+from pipeline.evidence_cleaner import clean_evidence_logged
 from pipeline.reference_labels import load_reference_labels, fine_label
-from pipeline.text_rules import devanagari_share
+from pipeline.text_rules import devanagari_share, text_leaks
 from scrapers.techpana import (BS_MONTHS, parse_bs_date, extract_own_date,
-                               is_factcheck_article, resolve_verdict)
-from scrapers.nepalfactcheck import extract_verdict_from_header, is_explainer
+                               is_factcheck_article, resolve_verdict,
+                               lead_conflicts_with_conclusion)
+from scrapers.nepalfactcheck import (extract_verdict_from_header, is_explainer,
+                                     tag_conflicts_with_text)
 from utils.helpers import canonical_url, snapshot_files
 
 logger = logging.getLogger("nepfakev2.normalizer")
@@ -206,17 +209,52 @@ def _exclude(exclusions, raw, reason):
     return None
 
 
+# A summary-box line left in the evidence: "तथ्य", "दाबीकर्ता" as a heading,
+# or NFC's "तथ्य : …" / "दावीकर्ता : …" line
+BOX_LINE_IN_EVIDENCE = re.compile(
+    r"(?m)^[ \t]*(?:तथ्य|दा[वब][ीि]\u200d?\s*कर्ता)[ \t]*(?:[:ः][ \t]*\S|[:ः]?[ \t]*$(?!\n[ \t]*\?))")
+#   (not NFC's heading "के हो / तथ्य / ?", which the page splits over lines)
+# NFC's box claim line "दावी :" / "दावी गर्ने :" left in the evidence (audit
+# 9 Dec 2026, b113593a4a). NFC only: TechPana's narrative section can be
+# headed "दाबीः" (155527), which is not its box.
+NFC_CLAIM_LINE_IN_EVIDENCE = re.compile(r"(?m)^[ \t]*दा[वब]ी(?:\s*गर्ने)?[ \t]*[:ः]")
+
+
+def review_codes(label_source: str, claim_text: str, claim_source: str,
+                 evidence_text: str, source_name: str = "") -> str:
+    """review_reasons (config REVIEW_REASONS), joined with "|"; "" if the row
+    follows every rule. A hand label / hand claim settles its code because
+    it changes label_source / claim_source to hand_checked."""
+    codes = []
+    if label_source in ("nfc_conflict", "tp_conflict"):
+        codes.append("label_conflict")
+    if label_source == "stored":
+        codes.append("label_stored")
+    if claim_source == "headline" or len(claim_text or "") < 15:
+        codes.append("claim_weak")
+    if text_leaks(evidence_text) or BOX_LINE_IN_EVIDENCE.search(evidence_text or "") \
+            or (source_name == "nepalfactcheck"
+                and NFC_CLAIM_LINE_IN_EVIDENCE.search(evidence_text or "")):
+        codes.append("contract_violation")
+    if len(evidence_text or "") < EVIDENCE_MIN_CHARS:
+        codes.append("evidence_short")
+    return "|".join(codes)
+
+
 def benchmark_reasons(label_fine: str, label_source: str, language: str,
-                      page_complete=None) -> str:
+                      page_complete=None, needs_review: bool = False) -> str:
     """Why a normalized row is NOT in the main benchmark ("" = it is).
     Every reason that applies, joined with "|", in this order:
         label_<LABEL>          label_fine is not FALSE or MISLEADING
-        label_source_<SOURCE>  label not read from the article text
-                               (BENCHMARK_EXCLUDED_SOURCES: stored = badge
-                               only / no single NFC tag; conclusion_mixed)
+        label_source_<SOURCE>  label not read from the article text, or
+                               the outlet names two verdicts
+                               (BENCHMARK_EXCLUDED_SOURCES: stored,
+                               nfc_conflict, tp_conflict)
         language_en            headline + evidence mostly not Devanagari
         page_cut               TechPana page still cut short after the
                                scraper's retries (raw page_complete False)
+        needs_review           a core field breaks a written rule
+                               (review_reasons; data/verify_by_hand.json)
     """
     reasons = []
     if label_fine not in ("FALSE", "MISLEADING"):
@@ -227,6 +265,8 @@ def benchmark_reasons(label_fine: str, label_source: str, language: str,
         reasons.append(f"language_{language or 'unknown'}")
     if page_complete is False:
         reasons.append("page_cut")
+    if needs_review:
+        reasons.append("needs_review")
     return "|".join(reasons)
 
 
@@ -266,11 +306,15 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
         header_verdict = extract_verdict_from_header(body_text, title)
         if header_verdict:
             raw_verdict, label_source = header_verdict, "nfc_header"
+            if tag_conflicts_with_text(header_verdict, body_text):
+                label_source = "nfc_conflict"     # tag kept, row out of the benchmark
     elif source_name == "techpana":
         if not is_factcheck_article(title, body_text, source_url):
             return _exclude(exclusions, raw, "not_a_factcheck")
         raw_date = extract_own_date(body_text) or raw_date
         raw_verdict, label_source = resolve_verdict(body_text, raw_verdict)
+        if lead_conflicts_with_conclusion(body_text, raw_verdict, label_source):
+            label_source = "tp_conflict"          # label kept, row out of the benchmark
 
     verdict_label, verdict_label_text = map_verdict(raw_verdict)
     # conclusion_mixed: resolve_verdict already returned भ्रामक (MISLEADING)
@@ -291,14 +335,17 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
         return _exclude(exclusions, raw, "verdict_unmappable")
 
     # --- Text fields ---
-    evidence_text, conclusion_text = clean_evidence(source_name, title, body_text)
+    evidence_text, conclusion_text, removed_log = clean_evidence_logged(
+        source_name, title, body_text)
+    claim_trace: list = []
     claim_text, claim_source = extract_claim(source_name, title, evidence_text,
-                                             conclusion_text, body_text)
+                                             conclusion_text, body_text, trace=claim_trace)
     claimant = extract_claimant(source_name, body_text)
     hand = claims.get(canonical_url(source_url))
     if hand:
         claim_text, claim_source = hand["claim_text"], "hand_checked"
         claimant = hand["claimant"] or claimant
+        claim_trace.append({"step": "hand_checked", "text": claim_text[:300], "refused": ""})
     claim_platform = extract_platform(source_name, claimant, body_text)
     if hand and hand.get("claim_platform"):
         claim_platform = hand["claim_platform"]
@@ -306,13 +353,23 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
     share = devanagari_share(title + " " + evidence_text[:2000])
     language = "ne" if share >= 0.5 else "en"
 
+    review_reasons = review_codes(label_source, claim_text, claim_source, evidence_text,
+                                  source_name)
+    # Separate check against FIELD_RULES.md (pipeline/rule_checks.py shares
+    # no pattern with the code above): a row it catches goes to verify_by_hand.
+    rules_broken = rule_checks.check_row(
+        {"claim_text": claim_text, "claim_source": claim_source, "claimant": claimant,
+         "evidence_text": evidence_text, "source_name": source_name}, body_text)
+    if rules_broken:
+        review_reasons = "|".join(c for c in (review_reasons, "rule_check_failed") if c)
     benchmark_exclusion_reason = benchmark_reasons(
-        label_fine, label_source, language, raw.get("page_complete"))
+        label_fine, label_source, language, raw.get("page_complete"),
+        needs_review=bool(review_reasons))
     in_main_benchmark = not benchmark_exclusion_reason
 
     date_published, date_precision = normalize_date_with_precision(raw_date)
 
-    return NepFakeV2Example(
+    example = NepFakeV2Example(
         example_id=make_example_id(source_name, source_url),
         claim_text=claim_text,
         claim_source=claim_source,
@@ -326,6 +383,8 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
         verified="gold" if label_source == "hand_checked" else "silver",
         in_main_benchmark=in_main_benchmark,
         benchmark_exclusion_reason=benchmark_exclusion_reason,
+        needs_review=bool(review_reasons),
+        review_reasons=review_reasons,
         evidence_text=evidence_text,
         conclusion_text=conclusion_text,
         external_evidence_urls=filter_external_links(raw.get("external_links", []), source_url),
@@ -343,6 +402,43 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
         annotator_notes=annotator_notes,
         schema_version=SCHEMA_VERSION,
     )
+    # Every decision behind this row, written to data/decisions.jsonl (not a
+    # CSV column): the label's readings, the claim steps tried, and each
+    # piece of text taken out of the evidence with its reason.
+    example._decisions = {
+        "example_id": example.example_id,
+        "source_url": source_url,
+        "date_scraped": example.date_scraped,
+        "label": label_trace(source_name, title, body_text, label_source,
+                             label_fine, reference),
+        "claim": claim_trace,
+        "claimant_from": ("hand_checked" if hand and hand["claimant"]
+                          else "box" if claimant else "none"),
+        "evidence_removed": removed_log,
+        "rules_broken": rules_broken,
+        "review_reasons": review_reasons,
+        "benchmark_exclusion_reason": benchmark_exclusion_reason,
+    }
+    return example
+
+
+def label_trace(source_name: str, title: str, body_text: str, label_source: str,
+                label_fine: str, reference) -> dict:
+    """What the label was read from, for data/decisions.jsonl."""
+    from scrapers.nepalfactcheck import header_tag_line, text_verdicts
+    from scrapers.techpana import (claim_sentence_verdicts, conclusion_verdicts,
+                                   extract_verdict_from_summary)
+    out = {"label_fine": label_fine, "label_source": label_source}
+    if reference:
+        out["hand_label"] = reference
+    if source_name == "nepalfactcheck":
+        out["tag_line"] = header_tag_line(body_text, title).strip()
+        out["second_statements"] = sorted(text_verdicts(body_text))
+    elif source_name == "techpana":
+        out["conclusion_verdicts"] = sorted(conclusion_verdicts(body_text) or [])
+        out["claim_sentence_verdicts"] = sorted(claim_sentence_verdicts(body_text))
+        out["lead_verdict"] = extract_verdict_from_summary(body_text) or ""
+    return out
 
 
 def load_raw(raw_dirs: dict = None) -> list[dict]:

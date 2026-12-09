@@ -50,9 +50,28 @@ def canonical_url(url: str) -> str:
         if host.startswith("www."):
             host = host[4:]
         path = parsed.path.rstrip("/")
+        if host == "techpana.com":
+            slug = techpana_slug(url)
+            if slug:
+                path = "/ne/articles/" + slug
         return urlunparse(("https", host, path, "", "", ""))
     except Exception:
         return url
+
+
+# TechPana moved its articles (Dec 2026) from /2026/159798/<slug> to
+# /ne/articles/<slug>/. The slug is the same in both, and one slug belongs to
+# one article (checked on all 282 raw URLs, 8 Dec 2026). So the slug is the
+# article's identity, and canonical_url() spells every TechPana URL the new
+# way: an article fetched under its old and its new address is one article.
+_TP_OLD = __import__("re").compile(r"techpana\.com/\d{4}/\d+/([^/?#]+)")
+_TP_NEW = __import__("re").compile(r"techpana\.com/ne/articles/([^/?#]+)")
+
+
+def techpana_slug(url: str) -> str:
+    """The article slug of a TechPana URL, old or new form ("" if none)."""
+    m = _TP_OLD.search(url or "") or _TP_NEW.search(url or "")
+    return m.group(1).lower() if m else ""
 
 
 def archive_dir_for(raw_dir) -> Path:

@@ -54,26 +54,42 @@ CLAIM_HEADING = re.compile(r"\n\s*(?:के\s*(?:हो|छ)\s*)?(?:दाबी
 EN_VERDICT = re.compile(r"\b(?:is\s+)?(?:fake|falsely|false|misleading(?:ly)?|unverified|fabricated|ai[\s-]generated)\b", re.I)
 
 # NFC summary box. The claim runs up to the claimant or the fact line.
+# The claimant heading has several spellings: दावीकर्ता, दाबीकर्ता,
+# "दावी कर्ता", दाविकर्ता, "दावी गर्ने" (audit 9 Dec 2026: 4 benchmark rows
+# had the claimant glued to the end of claim_text and an empty claimant).
+NFC_CLAIMANT_LABEL = r"(?:दा[वब][ीि]\s*कर्ता|दा[वब]ी\s*गर्ने)"
+NFC_FACT_LABEL = r"(?:(?:तथ्य\s*जाँ+च|तथ्यजाँ+च|तथ्य)(?:\s*/\s*नि[ष्श]्कर्ष)?|नि[ष्श]्कर्ष)"
 NFC_BOX = re.compile(
-    r"(?:^|\n)\s*दा[वब]ी\s*[:ः]\s*(.{8,600}?)\s*\n\s*(?:दा[वब]ीकर्ता|(?:तथ्य\s*जाँ+च|तथ्य)(?:\s*/\s*नि[ष्श]्कर्ष)?|नि[ष्श]्कर्ष)\s*\n?\s*[:ः]",
+    r"(?:^|\n)\s*दा[वब]ी\s*[:ः]\s*(.{8,600}?)\s*\n\s*(?:" + NFC_CLAIMANT_LABEL + r"|दा[वब]ी|"
+    + NFC_FACT_LABEL + r")\s*\n?\s*[:ः]",
     re.S)
 NFC_CLAIMANT = re.compile(
-    r"दा[वब]ीकर्ता\s*\n?\s*[:ः]\s*(.{2,300}?)\s*\n\s*(?:(?:तथ्य\s*जाँ+च|तथ्य)(?:\s*/\s*नि[ष्श]्कर्ष)?|नि[ष्श]्कर्ष)\s*\n?\s*[:ः]",
+    NFC_CLAIMANT_LABEL + r"\s*\n?\s*[:ः]\s*(.{2,300}?)\s*\n\s*" + NFC_FACT_LABEL + r"\s*\n?\s*[:ः]",
     re.S)
-# TechPana summary box headings (each on its own line)
-TP_BOX_CLAIM = re.compile(r"\n\s*दा[बव]ी\s*\n")
-TP_BOX_CLAIMANT = re.compile(r"\n\s*दा[बव]ीकर्ता\s*\n")
-TP_BOX_FACT = re.compile(r"\n\s*तथ्य\s*\n")
-TP_BOX_CONCLUSION = re.compile(r"\n\s*नि[ष्श]्कर्ष\s*[:ः]?\s*\n")
-TP_BOX_MAX_CLAIM = 400
+TP_BOX_MAX_CLAIM = 700   # was 400 until Dec 2026: 6 real box claims are 418-640 chars
 # TechPana "दाबी" section: from the heading to the "तथ्य" / "निष्कर्ष" heading
 TP_CLAIM_HEADING = re.compile(r"\n\s*(?:के\s*(?:हो|छ)\s*)?दा[बव]ी\s*\??\s*\n")
 TP_SECTION_END = re.compile(r"\n\s*(?:तथ्य|निष्कर्ष)\s*\n")
-TP_QUOTE = re.compile(r"[“\"‘']\s*([^“”\"‘’']{20,600}?)\s*[”\"’']")
+# A quote is a matched pair: “…”, ‘…’, "…" or '…'. (Until Dec 2026 any
+# quote mark closed any other, so 155212's caption stopped at the inner
+# apostrophe of 'लाइक, लभ...'.)
+TP_QUOTE = re.compile(r"“\s*([^“”]{20,600}?)\s*”|‘\s*([^‘’]{20,600}?)\s*’(?![\u0900-\u097F])"
+                      r"|\"\s*([^\"]{20,600}?)\s*\"|(?<![\w\u0900-\u097F])'\s*([^']{20,600}?)\s*'(?![\w\u0900-\u097F])")
+# The outlet itself, or someone talking to it: such a quote is evidence
+DESK_SOURCE = re.compile(r"टेकपाना|नेपाल\s*फ्याक्ट\s*चेक|नेपालफ्याक्टचेक|फ्याक्ट\s*चेक\s*डेस्क|"
+                         r"तथ्य\s*जाँच|तथ्यजाँच|सँगको\s*कुराकानी|सँग\s*कुरा")
 CAPTION_CUE = re.compile(r"क्याप्सन|लेखिएको|लेखिएका|लेखेका|लेखेको|भनिएको|भन्दै|उल्लेख|पोस्ट|भनेका|भनेको")
 # Words that state the finding: fine in an article, wrong in a claim
 FINDING_WORDS = ["पुरानो", "होइन", "हैन", "होइनन्", "छैन", "छैनन्", "नक्कली",
                  "फेक", "एडिटेड", "एडिट", "एआई-निर्मित", "एआई सिर्जित"]
+# The summary box (both outlets) quotes the CLAIMANT, so a negation is part
+# of the claim ("नेपालमा … पत्ता लगाउने प्रविधि छैन", "… अनुमति पाएको हैन").
+# The box claim is rejected only for a verdict word or for words that state
+# the finding (पुरानो, नक्कली, …); negations (छैन, होइन, हैन) are allowed.
+# (Until Dec 2026 the box went through the prose filter: 8 NFC and 6
+# TechPana box claims were thrown away for छैन/होइन.)
+BOX_FINDING_WORDS = ["पुरानो", "नक्कली", "फेक", "एडिटेड", "एडिट",
+                     "एआई-निर्मित", "एआई सिर्जित"]
 
 
 GENERIC = set("""
@@ -124,13 +140,44 @@ def _usable(claim: str, min_words: int = 3) -> bool:
             and not leaks_verdict(claim) and not has_word(claim, FINDING_WORDS))
 
 
+def box_claim_usable(claim: str) -> bool:
+    """A claim read from an outlet's summary box (see BOX_FINDING_WORDS)."""
+    return (15 <= len(claim) <= TP_BOX_MAX_CLAIM and len(claim.split()) >= 3
+            and not is_generic(claim)
+            and not leaks_verdict(claim)          # every verdict word, गलत/भ्रम included:
+            and not EN_VERDICT.search(claim)      # claim_text is a model input
+            and not has_word(claim, BOX_FINDING_WORDS))
+
+
+def box_claim_refusal(claim: str) -> str:
+    """Why box_claim_usable() refuses a box claim ("" if it does not), for
+    data/decisions.jsonl."""
+    if len(claim) < 15 or len(claim.split()) < 3:
+        return "too_short"
+    if len(claim) > TP_BOX_MAX_CLAIM:
+        return "too_long"
+    if is_generic(claim):
+        return "only_says_viral"
+    if leaks_verdict(claim) or EN_VERDICT.search(claim):
+        return "verdict_word"
+    if has_word(claim, BOX_FINDING_WORDS):
+        return "finding_word"
+    return ""
+
+
 def nfc_claim_box(text: str) -> str:
     """The claim from NFC's summary box ("" if there is none). Last box wins:
     an earlier one can belong to a related article quoted in the body."""
-    boxes = list(NFC_BOX.finditer("\n" + (text or "")))
+    t = "\n" + (text or "")
+    boxes = list(NFC_BOX.finditer(t))
     if not boxes:
         return ""
-    return _flat(boxes[-1].group(1)).strip(" ‘’“”\"'।")
+    last = boxes[-1]
+    # Two "दावी :" headings in a row (b113593a4a: NFC wrote the claimant
+    # under a second "दाबी :"): the first one is the claim.
+    if len(boxes) > 1 and not t[boxes[-2].end(1):last.start()].strip(" \n:ः।"):
+        last = boxes[-2]
+    return _flat(last.group(1)).strip(" ‘’“”\"'।")
 
 
 def nfc_claimant(text: str) -> str:
@@ -191,41 +238,81 @@ def headline_question(headline: str) -> str:
     return ""
 
 
+# One heading line of TechPana's box: the word alone on its line, with an
+# optional ":"/"ः" and an optional zero-width joiner (दाबी‍कर्ता).
+TP_BOX_HEADING = re.compile(
+    r"\n[ \t]*(?P<h>दाबी\u200d?\s*कर्ता[ \t]*[:ः]?|दाबी[ \t]*[:ः]?|दावी\u200d?\s*कर्ता|दावी"
+    r"|तथ्य[ \t]*[:ः]?|नि[ष्श]्कर्ष[ \t]*[:ः]?)[ \t]*(?=\n)(?!\n[ \t]*[:ः])")
+# A colon is accepted only after TechPana's own spelling (दाबी, Dec 2026:
+# 153755, 155399 "दाबी:"). "दावी :" / "दावीकर्ता :" with a colon is NFC's
+# box, read by NFC_BOX / NFC_CLAIMANT; so is a heading whose colon starts
+# the next line.
+
+
+def _tp_heading_kind(word: str) -> str:
+    w = re.sub(r"[\u200d\s:ः]", "", word)
+    if "कर्ता" in w:
+        return "claimant"
+    if w.startswith("दा"):
+        return "claim"
+    if w.startswith("तथ्य"):
+        return "fact"
+    return "conclusion"
+
+
 def tp_box(text: str):
-    """TechPana's summary box: the LAST "दाबीकर्ता" heading, the "दाबी"
-    heading just before it, then "तथ्य" and "निष्कर्ष" after it. Returns
-    {"start", "claim", "claimant", "fact"} ("start" = where the "दाबी"
-    heading line begins in text) or None if the four headings are not there
-    in this order. The article's FIRST "दाबी" heading is something else: the
-    narrative section about the post, several paragraphs long."""
+    """TechPana's summary box at the end of the article. Returns
+    {"start", "claim", "claimant", "fact"} ("start" = where the box's first
+    heading line begins in text) or None.
+
+    Anchor: the LAST "तथ्य" heading. The box is the "दाबी" and "दाबीकर्ता"
+    headings just before it, in either order, each optional; the fact runs to
+    the next "निष्कर्ष" heading (or to the end). Headings may carry ":"/"ः"
+    or a zero-width joiner. A "दाबी" section longer than TP_BOX_MAX_CLAIM is
+    the article's narrative "दाबी" section, not the box, and is left out.
+    (Before Dec 2026 the four headings had to be bare words in one fixed
+    order: 11 benchmark rows lost their box, 4 of them their evidence.)"""
     t = "\n" + (text or "")
-    claimants = list(TP_BOX_CLAIMANT.finditer(t))
-    if not claimants:
+    heads = [(m.start(), m.end(), _tp_heading_kind(m.group("h")))
+             for m in TP_BOX_HEADING.finditer(t)]
+    facts = [i for i, h in enumerate(heads) if h[2] == "fact"]
+    if not facts:
         return None
-    who = claimants[-1]
-    claims = list(TP_BOX_CLAIM.finditer(t, 0, who.start() + 1))
-    if not claims:
-        return None
-    claim = claims[-1]
-    fact = TP_BOX_FACT.search(t, who.end() - 1)
-    if not fact:
-        return None
-    end = TP_BOX_CONCLUSION.search(t, fact.end() - 1)
-    if not end:
-        return None
-    return {"start": max(claim.start() - 1, 0),
-            "claim": _flat(t[claim.end():who.start()]).strip(" ‘’“”\"'।"),
-            "claimant": _flat(t[who.end():fact.start()]).strip(" :ः।"),
-            "fact": _flat(t[fact.end():end.start()])}
+    f = facts[-1]
+    fact_start, fact_end = heads[f][0], heads[f][1]
+    nxt = next((h for h in heads[f + 1:] if h[2] == "conclusion"), None)
+    fact = _flat(t[fact_end:nxt[0]] if nxt else t[fact_end:])
+    parts = {"claim": "", "claimant": ""}
+    start = fact_start
+    seg_end = fact_start
+    for h in reversed(heads[max(0, f - 2):f]):
+        kind = h[2]
+        if kind not in parts or parts[kind]:
+            break
+        segment = _flat(t[h[1]:seg_end])
+        if kind == "claim" and len(segment) > TP_BOX_MAX_CLAIM:
+            break                      # the narrative "दाबी" section
+        if kind == "claim" and not parts["claimant"] \
+                and not any(x[2] == "claim" for x in heads[:heads.index(h)]):
+            break                      # no claimant line and the article's
+                                       # FIRST "दाबी": the narrative section
+        if kind == "claimant" and len(segment) > 600:
+            break
+        parts[kind] = segment.strip(" ‘’“”\"'।:ः") if kind == "claim" else segment.strip(" :ः।")
+        start, seg_end = h[0], h[0]
+    if not parts["claim"] and not parts["claimant"] and fact_start < 0.6 * len(t):
+        return None                    # a lone "तथ्य" heading mid-article
+    return {"start": max(start - 1, 0), "claim": parts["claim"],
+            "claimant": parts["claimant"], "fact": fact}
 
 
 def tp_box_claim(text: str) -> str:
     """The claim from TechPana's summary box if usable, else ""."""
     box = tp_box(text)
-    if not box:
+    if not box or not box["claim"]:
         return ""
     claim = box["claim"]
-    return claim if _usable(claim) and len(claim) <= TP_BOX_MAX_CLAIM else ""
+    return claim if box_claim_usable(claim) else ""
 
 
 def tp_claim_section(text: str) -> str:
@@ -243,35 +330,58 @@ def tp_caption(text: str) -> str:
     caption cue ("क्याप्सनमा ‘…’ लेखिएको छ") ("" if none)."""
     section = tp_claim_section(text)
     for m in TP_QUOTE.finditer(section):
-        quote = _flat(m.group(1)).strip(" ।")
+        quote = _flat(next(g for g in m.groups() if g)).strip(" ।")
         context = section[max(0, m.start() - 120):m.end() + 60]
+        # the sentence around the quote: a quote the desk got from someone
+        # it asked ("… ले टेकपानासँग भने") is evidence, not the claim
+        sent_start = max(section.rfind("।", 0, m.start()), section.rfind("\n", 0, m.start())) + 1
+        sent_end = section.find("।", m.end())
+        sentence = section[sent_start:sent_end if sent_end != -1 else len(section)]
         if len(quote.split()) >= 8 and CAPTION_CUE.search(context) \
-                and not leaks_verdict(quote):
+                and not leaks_verdict(quote) and not has_word(quote, FINDING_WORDS) \
+                and not DESK_SOURCE.search(sentence):
             return quote[:500]
     return ""
 
 
 def extract_claim(source_name: str, headline: str, evidence_text: str,
-                  conclusion_text: str, body_text: str = "") -> tuple[str, str]:
+                  conclusion_text: str, body_text: str = "",
+                  trace: list = None) -> tuple[str, str]:
     """Returns (claim_text, claim_source). body_text is the full raw body
     (the NFC box and the TechPana "दाबी" section are read from it; without
-    it, evidence_text and conclusion_text are searched)."""
+    it, evidence_text and conclusion_text are searched). If `trace` is a
+    list, each outlet-specific step tried is appended to it as
+    {"step", "text", "refused"} (refused = "" for the step that was used)."""
     full = body_text or (evidence_text + "\n" + conclusion_text)
+    trace = trace if trace is not None else []
     if source_name == "nepalfactcheck":
         box = nfc_claim_box(full)
-        if box and _usable(box):
-            return box, "claim_box"
-        question = headline_question(headline)
-        if question and _usable(question):
-            return question, "headline_question"
-    elif source_name == "techpana":
-        box = tp_box_claim(full)
         if box:
-            return box, "claim_box"
+            why = box_claim_refusal(box)
+            trace.append({"step": "claim_box", "text": box[:300], "refused": why})
+            if not why:
+                return box, "claim_box"
+        question = headline_question(headline)
+        if question:
+            ok = _usable(question)
+            trace.append({"step": "headline_question", "text": question,
+                          "refused": "" if ok else "verdict_or_finding_word_or_short"})
+            if ok:
+                return question, "headline_question"
+    elif source_name == "techpana":
+        box = tp_box(full)
+        if box and box["claim"]:
+            why = box_claim_refusal(box["claim"])
+            trace.append({"step": "claim_box", "text": box["claim"][:300], "refused": why})
+            if not why:
+                return box["claim"], "claim_box"
         caption = tp_caption(full)
         if caption and not leaks_verdict(caption):
+            trace.append({"step": "claim_caption", "text": caption[:300], "refused": ""})
             return caption, "claim_caption"
-    return lead_claim(headline, evidence_text)
+    claim, source = lead_claim(headline, evidence_text)
+    trace.append({"step": source, "text": claim[:300], "refused": ""})
+    return claim, source
 
 
 def lead_claim(headline: str, evidence_text: str) -> tuple[str, str]:

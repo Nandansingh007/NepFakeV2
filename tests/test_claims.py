@@ -13,6 +13,8 @@ Test: where claim_text comes from (claim fix, 28 Nov 2026).
 """
 import pytest
 
+from utils.helpers import canonical_url
+
 NFC_BODY = (
     "तथ्यजाँच\nभ्रामक सूचना\nशीर्षक\n…\nलेखको मुख्य भाग।\n"
     "तथ्य जाँच\n"
@@ -131,8 +133,9 @@ def test_only_checked_rows_count(tmp_path):
         "https://techpana.com/2026/3/c,,,y,",
     ])
     out = load_claims(p)
-    assert list(out) == ["https://techpana.com/2026/1/a"]
-    assert out["https://techpana.com/2026/1/a"] == {
+    key = canonical_url("https://techpana.com/2026/1/a")   # = .../ne/articles/a (Dec 2026)
+    assert list(out) == [key]
+    assert out[key] == {
         "claim_text": "मन्त्रीले संसदमा सांसदलाई धम्की दिए", "claimant": "राम",
         "claim_platform": ""}
 
@@ -153,7 +156,7 @@ def test_override_sets_hand_checked():
     plain = normalize_article(dict(raw))
     if plain is None:
         pytest.skip("test article not recognised as a TechPana fact-check")
-    hand = {"https://techpana.com/2026/159999/test":
+    hand = {canonical_url("https://techpana.com/2026/159999/test"):
             {"claim_text": "मन्त्रीले संसदमा सांसदलाई धम्की दिए", "claimant": "राम"}}
     ex = normalize_article(dict(raw), claims=hand)
     assert (ex.claim_text, ex.claim_source, ex.claimant) == \
@@ -174,10 +177,12 @@ def test_most_nfc_claims_come_from_the_box(normalized):
 
 @pytest.mark.data
 def test_no_finding_words_in_box_claims(normalized):
-    from pipeline.claim_extractor import FINDING_WORDS
+    # Dec 2026: the box quotes the claimant, so negations (छैन, होइन) are
+    # allowed; words that state the finding (पुरानो, नक्कली …) are not
+    from pipeline.claim_extractor import BOX_FINDING_WORDS
     from pipeline.text_rules import has_word
     bad = [(e.source_url, e.claim_text) for e in normalized
-           if e.claim_source == "claim_box" and has_word(e.claim_text, FINDING_WORDS)]
+           if e.claim_source == "claim_box" and has_word(e.claim_text, BOX_FINDING_WORDS)]
     assert not bad, bad[:5]
 
 
@@ -227,7 +232,7 @@ def test_hand_platform_is_checked(tmp_path):
     p.write_text("source_url,claim_text,claim_platform,checked\n"
                  "https://techpana.com/2026/1/a,मन्त्रीले संसदमा सांसदलाई धम्की दिए,TikTok | facebook,y\n",
                  encoding="utf-8")
-    assert load_claims(p)["https://techpana.com/2026/1/a"]["claim_platform"] == "facebook|tiktok"
+    assert load_claims(p)[canonical_url("https://techpana.com/2026/1/a")]["claim_platform"] == "facebook|tiktok"
     p.write_text("source_url,claim_text,claim_platform,checked\n"
                  "https://techpana.com/2026/1/a,मन्त्रीले संसदमा सांसदलाई धम्की दिए,myspace,y\n",
                  encoding="utf-8")
@@ -245,7 +250,7 @@ def test_verified_gold_only_when_label_hand_checked():
     if plain is None:
         pytest.skip("test article not recognised as a TechPana fact-check")
     assert plain.verified == "silver"
-    gold = normalize_article(dict(raw), references={"https://techpana.com/2026/159999/test": "FALSE"})
+    gold = normalize_article(dict(raw), references={canonical_url("https://techpana.com/2026/159999/test"): "FALSE"})
     assert (gold.verified, gold.label_source, gold.label_fine) == ("gold", "hand_checked", "FALSE")
 
 
@@ -335,7 +340,7 @@ def test_tp_box_goes_to_conclusion_not_evidence():
 
 def test_tp_box_on_real_data():
     """Most TechPana rows have the box: claimant filled, and box claims are
-    not the narrative section (at most 400 characters)."""
+    not the narrative section (at most TP_BOX_MAX_CLAIM = 700 characters)."""
     import pandas as pd
     df = pd.read_csv("data/nepfakev2.csv", keep_default_na=False)
     tp = df[df.source_name == "techpana"]
@@ -344,7 +349,7 @@ def test_tp_box_on_real_data():
     assert (tp.claimant != "").mean() > 0.8
     box = tp[tp.claim_source == "claim_box"]
     assert len(box) > 0.7 * len(tp)
-    assert box.claim_text.str.len().max() <= 400
+    assert box.claim_text.str.len().max() <= _ce().TP_BOX_MAX_CLAIM
 
 
 TP_MULTI_BOX_BODY = (
@@ -385,14 +390,19 @@ def test_tp_box_with_numbered_claimants_and_facts():
 
 
 def test_tp_box_with_two_numbered_claims_over_limit_falls_back():
-    """A box listing several claims ("१) … २) …") longer than 400
-    characters is not used as claim_text (151935): the caption/fallback
-    rules decide, and the row can be hand-written."""
-    long_claims = "नेताले निम्न दाबी गरेका थिए: " + " ".join(
-        f"{i}) उनले सञ्चालन गरेको कम्पनी नेपालको पहिलो ठूलो अनलाइन व्यवसाय भएको र धेरै नाफा कमाएको ।"
-        for i in "१२३४५")
-    body = TP_BOX_BODY.replace("मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए ।\nदाबीकर्ता",
-                               long_claims + "\nदाबीकर्ता")
-    assert len(_ce().tp_box(body)["claim"]) > 400
-    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", body)
+    """A box listing several claims ("१) … २) …") is used up to
+    TP_BOX_MAX_CLAIM (700, Dec 2026: 151935's 640-character box is the
+    claim); over the limit the caption/fallback rules decide."""
+    def body_with(n_claims):
+        long_claims = "नेताले निम्न दाबी गरेका थिए: " + " ".join(
+            f"{i}) उनले सञ्चालन गरेको कम्पनी नेपालको पहिलो ठूलो अनलाइन व्यवसाय भएको र धेरै नाफा कमाएको ।"
+            for i in "१२३४५६७८९"[:n_claims])
+        return TP_BOX_BODY.replace("मन्त्रीले आज संसदमा सबै सांसदलाई धम्की दिए ।\nदाबीकर्ता",
+                                   long_claims + "\nदाबीकर्ता")
+    five = body_with(5)
+    assert 400 < len(_ce().tp_box(five)["claim"]) <= _ce().TP_BOX_MAX_CLAIM
+    assert _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", five)[1] == "claim_box"
+    nine = body_with(9)
+    assert _ce().tp_box(nine)["claim"] == ""     # too long: read as the narrative section
+    claim, source = _ce().extract_claim("techpana", "फ्याक्टचेक: शीर्षक", "", "", nine)
     assert source != "claim_box"

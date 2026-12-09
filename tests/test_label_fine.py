@@ -47,7 +47,9 @@ def test_fine_to_coarse():
 def test_benchmark_excludes_only_stored():
     # Decision 22 Nov 2026: stored (badge-only) rows stay out until hand-checked.
     # 28 Nov 2026: conclusion_mixed rows are MISLEADING and in the benchmark.
-    assert EXCLUDED == {"stored"}
+    # Dec 2026: rows whose outlet names two verdicts (nfc_conflict,
+    # tp_conflict) stay out until hand-checked, like stored rows.
+    assert EXCLUDED == {"stored", "nfc_conflict", "tp_conflict"}
 
 
 # -----------------------------------------------------------------------------
@@ -186,7 +188,8 @@ def test_main_benchmark_flag(normalized):
            if e.in_main_benchmark != (
                e.label_fine in ("FALSE", "MISLEADING")
                and e.label_source not in EXCLUDED
-               and e.language == "ne")]
+               and e.language == "ne"
+               and not e.needs_review)]        # Dec 2026: rows waiting for a hand entry
     assert not bad, bad[:10]
 
 
@@ -202,9 +205,10 @@ def test_nfc_has_no_mixed(normalized):
     # conclusion "दाबी मिथ्या हो" (badge said भ्रामक)
     ("https://techpana.com/2026/159798/rabi-lamichhane-fake-ai-video-claims-igp-dan-bahadur-karki-dismissed",
      "FALSE", True),
-    # "दाबी पूर्णतः भ्रामक र मिथ्या हो": both, also in the claim sentence -> MISLEADING
+    # "दाबी पूर्णतः भ्रामक र मिथ्या हो": both, also in the claim sentence -> MISLEADING;
+    # the lead says only "मिथ्या": tp_conflict, out of the benchmark (9 Dec 2026)
     ("https://techpana.com/2026/159019/swornim-wagle-statue-viral-image-ai-generated-fact-check",
-     "MISLEADING", True),
+     "MISLEADING", False),
     # conclusion names both, but its claim sentence "… दाबी मिथ्या हो" -> FALSE
     ("https://techpana.com/2026/155384/harka-sampang-fake-x-account-viral-post-truth",
      "FALSE", True),

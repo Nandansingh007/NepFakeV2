@@ -23,8 +23,8 @@ from datetime import date
 
 from config.settings import (CLAIM_GROUP_MAX_DAYS, CLAIM_GROUP_MIN_SIMILARITY,
                              CLAIM_GROUP_MIN_SHARED_WEIGHT)
-from pipeline.claim_extractor import (_usable, headline_question, lead_claim,
-                                      nfc_claim_box, tp_box_claim)
+from pipeline.claim_extractor import (box_claim_usable, headline_question,
+                                      lead_claim, nfc_claim_box, tp_box_claim)
 from pipeline.text_rules import CUE_WORDS, VERDICT_WORDS
 
 STOP = set(VERDICT_WORDS + CUE_WORDS + """
@@ -87,7 +87,7 @@ def _box_claim(e) -> str:
         return tp_box_claim("\n" + conclusion + "\nनिष्कर्ष\n")
     if e.source_name == "nepalfactcheck":
         box = nfc_claim_box(conclusion)
-        if box and _usable(box):
+        if box and box_claim_usable(box):     # same box rule as claim_text
             return box
         return headline_question(e.headline)
     return ""

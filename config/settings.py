@@ -123,7 +123,9 @@ LABEL_FINE_TO_COARSE = {
 #                     excluded until hand-checked)
 # conclusion_mixed rows (MISLEADING by rule, 28 Nov 2026) are in the
 # benchmark; filter on label_source to drop them.
-BENCHMARK_EXCLUDED_SOURCES = {"stored"}
+#   nfc_conflict / tp_conflict   the outlet names two different verdicts
+#                     for the same article (Dec 2026, see LABEL_SOURCES)
+BENCHMARK_EXCLUDED_SOURCES = {"stored", "nfc_conflict", "tp_conflict"}
 
 # NepalFactCheck's summary box ("दावी : … / दावीकर्ता : … / तथ्य : …") is the
 # fact-checker's own one-line answer. False (default since 28 Nov 2026): it
@@ -136,6 +138,27 @@ NFC_BOX_IN_EVIDENCE = False
 # "निष्कर्ष", Dec 2026): same rule as NFC. False (default): the box goes to
 # conclusion_text; True: it stays at the end of evidence_text (before Dec 2026).
 TP_BOX_IN_EVIDENCE = False
+
+# Rows that break a written rule for a core field (Dec 2026). Each code is
+# written to review_reasons; the row is listed in data/verify_by_hand.json
+# and is out of the benchmark (reason "needs_review") until a hand entry
+# settles it. A hand label (reference_labels.csv) settles the label codes,
+# a hand claim (claims_reference.csv) the claim code. The others are
+# pipeline bugs: fix the rule, not the row.
+REVIEW_REASONS = {
+    "label_conflict":     "the outlet names two different verdicts (label_source "
+                          "nfc_conflict / tp_conflict) -> reference_labels.csv",
+    "label_stored":       "no verdict read from the article text (label_source stored) "
+                          "-> reference_labels.csv",
+    "claim_weak":         "no outlet statement of the claim: claim_text is the cleaned "
+                          "headline or under 15 characters -> claims_reference.csv",
+    "contract_violation": "evidence_text still states the answer (a verdict word, a box "
+                          "line or a finding sentence): a rule is broken, fix the code",
+    "evidence_short":     "evidence_text under 300 characters: check the page and the rules",
+    "rule_check_failed":  "the separate check (pipeline/rule_checks.py) found a field that "
+                          "breaks FIELD_RULES.md (see rules_broken): fix the code or the rule",
+}
+EVIDENCE_MIN_CHARS = 300
 
 # Where a record's verdict was read (label_source column, schema 1.1).
 # Set in pipeline/normalizer.py; TechPana rule in scrapers/techpana.py
@@ -152,6 +175,12 @@ LABEL_SOURCES = {
                         "(files before 12 Oct 2026 may hold a sidebar badge), "
                         "NepalFactCheck article without a header tag",
     "hand_checked":     "a person read the article (data_validation/reference_labels.csv)",
+    "nfc_conflict":     "NepalFactCheck header tag, but the article's own text (box "
+                        "'तथ्य :' line or lead 'यो दावी <verdict>') names another verdict; "
+                        "label = tag, row out of the benchmark until hand-checked",
+    "tp_conflict":      "TechPana conclusion verdict, but the lead's finding sentence "
+                        "names a different one; label = conclusion, row out of the "
+                        "benchmark until hand-checked",
 }
 
 # Where claim_text came from (pipeline/claim_extractor.py)

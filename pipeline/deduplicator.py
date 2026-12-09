@@ -44,6 +44,8 @@
 import logging
 
 from schema.schema import NepFakeV2Example
+import re
+
 from utils.helpers import canonical_url
 
 logger = logging.getLogger("nepfakev2.deduplicator")
@@ -55,7 +57,9 @@ LAST_REPORT: dict = {"before": 0, "after": 0, "replaced": 0, "label_changed": []
 # Higher = read from a better place in the article (config LABEL_SOURCES).
 # A hand-checked label is the same in every snapshot, so it never degrades.
 LABEL_SOURCE_RANK = {"hand_checked": 3, "nfc_header": 2, "conclusion": 2,
-                     "conclusion_claim": 2, "conclusion_mixed": 2, "summary": 1, "stored": 0}
+                     "conclusion_claim": 2, "conclusion_mixed": 2,
+                     "nfc_conflict": 2, "tp_conflict": 2,   # read from the text, but contested
+                     "summary": 1, "stored": 0}
 
 # claim_source values that are the fact-checker's own statement of the claim
 GOOD_CLAIM_SOURCES = {"hand_checked", "claim_box", "headline_question", "claim_caption"}
@@ -139,6 +143,17 @@ def deduplicate(examples: list[NepFakeV2Example]) -> list[NepFakeV2Example]:
         rescraped.setdefault(example.source_name, set()).add(key)
         # a third snapshot is compared with the copy that is actually kept
         best[key] = winner
+
+    # TechPana: an article fetched under its old (/2026/159798/<slug>) and
+    # its new (/ne/articles/<slug>/) address is one article (same canonical
+    # URL). It keeps its old numeric example_id whichever copy is kept.
+    numeric = {}
+    for example in examples:
+        if re.fullmatch(r"NF2_tp_\d+", example.example_id or ""):
+            numeric[(example.source_name, canonical_url(example.source_url))] = example.example_id
+    for key, (_, _, kept_example) in best.items():
+        if key in numeric:
+            kept_example.example_id = numeric[key]
 
     for key, labels in other_labels.items():
         kept_example = best[key][2]

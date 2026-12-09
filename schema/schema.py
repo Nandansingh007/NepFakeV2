@@ -171,6 +171,13 @@ class NepFakeV2Example:
     # verdict_label stays the coarse label; see config/settings.py LABELS_FINE.
     in_main_benchmark: bool = False
     benchmark_exclusion_reason: str = ""
+    needs_review: bool = False
+    review_reasons: str = ""
+    # Dec 2026: a core field broke one of the written rules (codes in
+    # config/settings.py REVIEW_REASONS, several joined with "|"). The row
+    # stays in the dataset, is listed in data/verify_by_hand.json, and is
+    # out of the benchmark until a hand entry (data_validation/
+    # reference_labels.csv or claims_reference.csv) settles it.
     # Why the row is not in the benchmark ("" if it is): label_<LABEL>,
     # label_source_<SOURCE>, language_en, page_cut, several joined with "|"
     # (pipeline/normalizer.py benchmark_reasons).
@@ -202,6 +209,8 @@ def make_example_id(source_name: str, source_url: str) -> str:
     Stable example ID, derived from the article itself (schema 2.0).
 
         TechPana:        the article number in the URL   -> "NF2_tp_159019"
+                         (new /ne/articles/<slug>/ URLs without a number:
+                         "NF2_tp_s" + 10 hex chars of sha1(canonical URL))
         NepalFactCheck:  10 hex chars of sha1(canonical URL) -> "NF2_nfc_3f9a0c1b2d"
         anything else:   "NF2_<source>_<hash>"
 
@@ -216,9 +225,14 @@ def make_example_id(source_name: str, source_url: str) -> str:
 
     url = canonical_url(source_url)
     if source_name == "techpana":
-        m = re.search(r"techpana\.com/\d{4}/(\d+)(?:/|$)", url)
+        m = re.search(r"techpana\.com/\d{4}/(\d+)(?:/|$|\?|#)", source_url or "")
         if m:
             return f"NF2_tp_{m.group(1)}"
+        # New-style URL (/ne/articles/<slug>/, Dec 2026) has no number:
+        # "NF2_tp_s" + 10 hex chars of sha1(canonical URL). The "s" keeps it
+        # apart from article numbers. The deduplicator gives an article seen
+        # under both addresses its old number back (pipeline/deduplicator.py).
+        return "NF2_tp_s" + hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
     short = {"nepalfactcheck": "nfc"}.get(source_name, source_name or "x")
     digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
     return f"NF2_{short}_{digest}"
@@ -229,7 +243,8 @@ COLUMNS = [
     "example_id", "claim_text", "claim_source", "claimant", "claim_platform",
     "headline", "verdict_label", "verdict_label_text", "label_fine",
     "label_source", "verified", "snapshot_conflict", "snapshot_other_label",
-    "snapshot_source", "in_main_benchmark", "benchmark_exclusion_reason", "evidence_text", "conclusion_text",
+    "snapshot_source", "in_main_benchmark", "benchmark_exclusion_reason",
+    "needs_review", "review_reasons", "evidence_text", "conclusion_text",
     "external_evidence_urls", "source_name", "source_type", "source_url",
     "date_published", "date_precision", "date_scraped", "language",
     "is_native_nepali", "label_basis", "topic_category", "annotator_notes",
@@ -242,6 +257,7 @@ def to_dict(example: NepFakeV2Example) -> dict:
     d = {name: getattr(example, name) for name in COLUMNS}
     d["verdict_label"] = int(example.verdict_label)
     d["in_main_benchmark"] = bool(example.in_main_benchmark)
+    d["needs_review"] = bool(example.needs_review)
     d["is_native_nepali"] = bool(example.is_native_nepali)
     d["snapshot_conflict"] = bool(example.snapshot_conflict)
     d["external_evidence_urls"] = " | ".join(example.external_evidence_urls)
@@ -267,7 +283,7 @@ def from_dict(d: dict) -> NepFakeV2Example:
     urls = _as_str(d.get("external_evidence_urls", ""))
     kw = {name: _as_str(d.get(name, "")) for name in COLUMNS
           if name not in ("verdict_label", "in_main_benchmark", "is_native_nepali",
-                          "snapshot_conflict", "external_evidence_urls")}
+                          "snapshot_conflict", "external_evidence_urls", "needs_review")}
     kw["topic_category"] = kw["topic_category"] or "other"
     kw["label_basis"] = kw["label_basis"] or "fact_checker_verdict"
     kw["schema_version"] = kw["schema_version"] or SCHEMA_VERSION
@@ -275,6 +291,7 @@ def from_dict(d: dict) -> NepFakeV2Example:
     return NepFakeV2Example(
         verdict_label=int(d["verdict_label"]),
         in_main_benchmark=_as_bool(d.get("in_main_benchmark", False)),
+        needs_review=_as_bool(d.get("needs_review", False)),
         is_native_nepali=_as_bool(d.get("is_native_nepali", False)),
         snapshot_conflict=_as_bool(d.get("snapshot_conflict", False)),
         external_evidence_urls=urls.split(" | ") if urls else [],

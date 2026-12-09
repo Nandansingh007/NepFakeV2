@@ -198,6 +198,12 @@ def validate_example(example: NepFakeV2Example) -> ValidationResult:
                 f"in_main_benchmark=True but label_source is "
                 f"'{example.label_source}' (excluded from the benchmark)")
 
+    if example.in_main_benchmark and example.needs_review:
+        errors.append(
+            f"in_main_benchmark=True but needs_review ({example.review_reasons})")
+    if bool(example.needs_review) != bool(example.review_reasons):
+        errors.append("needs_review and review_reasons disagree")
+
     if example.in_main_benchmark and example.language and example.language != "ne":
         errors.append(
             f"in_main_benchmark=True but language is '{example.language}' "
