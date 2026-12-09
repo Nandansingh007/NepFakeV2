@@ -1,8 +1,7 @@
 # NepFakeV2 datasheet (schema 2.0)
 
-Structured after "Datasheets for Datasets" (Gebru et al.). Numbers are for
-the 2026-11-28 full re-scrape (945 rows) unless a section says otherwise;
-`data/stats.json` has the current ones.
+Structured after "Datasheets for Datasets" (Gebru et al.). Numbers are dated where they
+are given; `data/stats.json` and the README statistics have the current counts.
 
 ## Motivation
 
@@ -38,12 +37,15 @@ Four layers, each with one written rule, checked by `tests/test_data_contract.py
   fine `label_fine` (FALSE / MISLEADING / TRUE / UNVERIFIED; no MIXED label
   since 28 Nov 2026). `label_source` says where each verdict was read.
 - **Main benchmark.** `in_main_benchmark` (counts published at the v2.0
-  freeze). Left out: TRUE/UNVERIFIED (not the task), `stored` (badge only), `nfc_conflict` / `tp_conflict` (the outlet names two verdicts), rows with `needs_review`, English rows, pages still cut short. The last four stay out until a hand entry settles them.
+  freeze). Left out: TRUE/UNVERIFIED (not the task), `stored` (badge only), `nfc_conflict` / `tp_conflict` (the outlet names two verdicts), rows with `needs_review`, English rows, pages still cut short. A hand entry (`data_validation/`) brings back a `stored`, conflict or `needs_review` row; English rows and cut pages stay out.
 - **Model inputs.** `claim_text` and `evidence_text`. `headline` and
   `conclusion_text` state the verdict and must not be inputs.
-- **Left out entirely.** `data/excluded.csv`: 22 NFC explainers, 4 TechPana
-  articles that are not fact-checks, 1 TechPana article with no verdict. An NFC article tagged both तथ्यजाँच
-  and एक्सप्लेनर is a fact-check and is kept (1 so far).
+- **Left out entirely.** `data/excluded.csv`, one reason per article: NFC
+  explainers (`explainer`), TechPana pages that are not fact-checks
+  (`not_a_factcheck`, or `hand_checked_not_factcheck` when a person decided),
+  and articles with no readable verdict (`verdict_unmappable`); current counts
+  are in the README statistics. An NFC article tagged both तथ्यजाँच
+  and एक्सप्लेनर is a fact-check and is kept.
 - **Splits.** Splits are provisional until the freeze; the official split and metric are not decided yet. The columns `split` and
   `split_random` hold provisional assignments that keep each claim group
   together; they are not a published benchmark split. At the freeze
@@ -56,7 +58,7 @@ Four layers, each with one written rule, checked by `tests/test_data_contract.py
 
   A row whose label differs from another snapshot's has `snapshot_conflict = True` and the other label in `snapshot_other_label`. Such rows stay in the dataset as `silver`. They leave the benchmark only by the usual rule (a badge-only label is never in the benchmark). Every case is listed in `logs/snapshot_report.json`, and conflicts never stop the weekly run.
   The same claim checked by both outlets is kept twice and shares a
-  `claim_group_id` (48 groups with 2 or more rows today).
+  `claim_group_id`.
 
 - **Personal and sensitive data.** Rows quote public fact-checks. They
   name public figures (mostly politicians) and link to the posts and
@@ -174,7 +176,8 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 
 - Weekly GitHub Action (Mondays 00:15 UTC): scrapes new articles from both
   sites into `raw/<source>/<date>.json` (never edited afterwards), rebuilds
-  `data/`, runs the tests, commits, then pushes to Hugging Face.
+  `data/`, runs the tests, commits, then pushes to Hugging Face. A separate
+  workflow runs the offline tests on every push.
 - TechPana is behind Cloudflare and is fetched through FlareSolverr.
 - Corrections are re-derived from the saved text, never by editing raw files.
   History: `CHANGELOG.md`.
@@ -187,7 +190,7 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 - Verdict read from the article's own header tag (NFC: a printed rating
   tag, copied one to one) or, for TechPana, which prints no rating tag,
   from the verdict word in its last "निष्कर्ष" paragraph, else its lead
-  summary (rules in README "How the verdict is read"); `label_source`
+  summary (rules in FIELD_RULES.md, "label_fine"); `label_source`
   records which. Verdict words are
   removed from the model inputs. Explainers and non-fact-checks are left out
   and listed in `data/excluded.csv`. Details: `CHANGELOG.md`.
@@ -213,4 +216,6 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 - **Licence scope.** CC BY 4.0 covers the labels, metadata and structure;
   the quoted article text stays the outlets' copyright.
 - Errors: open an issue with the `source_url`. Hand-checked corrections go
-  into `data_validation/reference_labels.csv`.
+  into `data_validation/reference_labels.csv` (labels) or
+  `data_validation/claims_reference.csv` (claims); either clears the row's
+  review flags (FIELD_RULES.md, "Hand entries clear flags").

@@ -146,8 +146,8 @@ A row that breaks one of the rules above is **kept** in the dataset, gets `needs
 | `label_conflict` | the outlet names two different verdicts | a hand label in `reference_labels.csv` |
 | `label_stored` | no verdict read from the article text | a hand label in `reference_labels.csv` |
 | `claim_weak` | claim_text is only the cleaned headline, or under 15 characters | a hand claim in `claims_reference.csv` |
-| `contract_violation` | the evidence still contains a box line or a verdict word | read the row; a hand entry clears it |
-| `evidence_short` | evidence under 300 characters | check the page and the rules |
+| `contract_violation` | the evidence still contains a verdict word or phrase (also सही/सत्य in a sentence about the check), a box line, or (NFC) a `दावी :` line | read the row; a hand entry clears it |
+| `evidence_short` | evidence under 300 characters | check the page and the rules; a hand entry clears it |
 | `label_check` | the separate check reads the verdict differently from `label_fine` (tag, conclusion, second statement, an NFC closing sentence "… दावी <मिथ्या/भ्रामक/झुटो/असत्य/अपुष्ट>" before the box, or a TRUE label without a claim sentence) | a hand label in `reference_labels.csv` |
 | `multi_claim` | the article checks several claims (numbered "दाबी २", or a numbered list in the box claim) and the row has one label | a hand label in `reference_labels.csv` for the claim in `claim_text` |
 | `rule_check_failed` | a separate check found a field that breaks a rule on this page; `rules_broken` in `verify_by_hand.json` shows what it caught | read the row; a hand entry clears it |
@@ -204,7 +204,7 @@ The build is deterministic: the same `raw/` and code give the same bytes (a test
 ## Hand-check files
 
 - `data_validation/reference_labels.csv`: `source_url,label,note`. The label is one of FALSE / MISLEADING / TRUE / UNVERIFIED / BOTH (= MISLEADING) / NOT_A_FACTCHECK (the row is excluded).
-- `data_validation/claims_reference.csv`: `source_url,claim_text,claimant,claim_platform,checked`. Only rows with `checked = y` count, and a claim with a verdict word is refused.
+- `data_validation/claims_reference.csv`: `source_url` (or `example_id`), `claim_text`, `claimant`, `claim_platform`, `checked`, `note`. Only rows with `checked = y` count, and a claim with a verdict word is refused. `python -m pipeline.claims_reference sheet` writes a draft sheet (`claims_to_check.csv`) to fill in and save under this name. The file does not exist until the first entry is written.
 
 Both files are keyed by URL, or by `example_id` (add an `example_id` column and leave `source_url` empty). A checked entry clears every flag on the row (see "Hand entries clear flags"). The key is not a fingerprint of the text you read: if the article or the extraction changes later, the entry still applies, so re-read a row when its `evidence_text` changes. A TechPana article has the same key under its old address (`/2026/159798/<slug>`) and its new one (`/ne/articles/<slug>/`).
 

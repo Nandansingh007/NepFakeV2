@@ -107,6 +107,11 @@ def test_stats_keys(stats):
     assert not missing, missing
 
 
+def test_stats_flagged_matches_needs_review(df, stats):
+    flagged = int((df["needs_review"].astype(str).str.lower() == "true").sum())
+    assert stats["quality"]["flagged_for_review"] == flagged
+
+
 def test_stats_freshness(stats):
     last_updated = stats.get('last_updated', '')
     if not last_updated:

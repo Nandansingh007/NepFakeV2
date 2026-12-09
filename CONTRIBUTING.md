@@ -31,9 +31,11 @@ If a scraper breaks due to website changes:
 - Include a test showing the scraper works
 
 ### 4. Improve normalization
-If you find verdict keywords not being mapped correctly:
-- Open a Pull Request updating `pipeline/label_mapper.py`
-- Include examples of the unmapped verdicts
+If you find verdict keywords not being mapped correctly, or a field that breaks a rule:
+- Open a Pull Request updating the code (`pipeline/label_mapper.py` for NFC and shared verdict words, `scrapers/techpana.py` for TechPana, `pipeline/text_rules.py` / `pipeline/evidence_cleaner.py` for the text fields)
+- Write the rule into [FIELD_RULES.md](FIELD_RULES.md) and add a dated entry to [CHANGELOG.md](CHANGELOG.md)
+- If the rule is new, add it to the separate check `pipeline/rule_checks.py` with its own pattern (a test fails if it imports the cleaning code's patterns)
+- Include examples of the articles it changes
 
 ---
 
@@ -56,11 +58,14 @@ source venv/bin/activate  # Windows: .\venv\Scripts\Activate
 pip install -r requirements.txt
 ```
 
-Run the full pipeline locally:
+Rebuild `data/` from the saved raw files and run the tests (no network needed):
 
 ```bash
-python -m pipeline.collector
+python -m pipeline.rebuild
+pytest -m "not slow"
 ```
+
+`python -m pipeline.collector` runs the full weekly pipeline, including scraping both sites.
 
 ---
 

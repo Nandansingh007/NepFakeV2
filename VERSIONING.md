@@ -93,7 +93,7 @@ never part of v2.0. You may split them however you like. Recommendations:
    python -m pipeline.rebuild
    python -m pytest -q
    python -m pipeline.splitter release   # writes data/v2.0/, card configs, CITATION.cff date
-   git add -A data README_HF.md CITATION.cff
+   git add data README_HF.md CITATION.cff
    git commit -m "release v2.0"
    git push
    ```

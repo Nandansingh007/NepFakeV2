@@ -221,8 +221,9 @@ def compute_stats(examples: list[NepFakeV2Example], exclusions: list[dict] = Non
         per = fine_by_source.setdefault(e.source_name, {})
         per[key] = per.get(key, 0) + 1
 
-    # Annotator notes stats
-    flagged = sum(1 for e in examples if e.annotator_notes)
+    # Rows waiting for the hand check (needs_review; listed in verify_by_hand.json).
+    # Counted annotator_notes before Dec 2026, which is empty on every normalized row.
+    flagged = sum(1 for e in examples if e.needs_review)
 
     stats = {
         "last_updated": datetime.now(timezone.utc).isoformat(),

@@ -109,7 +109,7 @@ How each text and label field is built: [FIELD_RULES.md](FIELD_RULES.md).
 | `claim_text` | str | The claim being checked, from the outlet's summary box where possible |
 | `claim_source` | str | Where `claim_text` came from (`claim_box`, `headline_question`, `claim_caption`, `lead_quote`, `lead`, `claim_section`, `headline`, `hand_checked`) |
 | `claimant` | str | Who spread the claim, from the box's claimant line. Empty if the box names nobody |
-| `claim_platform` | str | Platforms named in the claimant line, `\|`-separated. Heuristic |
+| `claim_platform` | str | Platforms named in the claimant line (TechPana: also the start of the "दाबी" section), `\|`-separated. Heuristic |
 | `headline` | str | The outlet's headline. **States the verdict: not a model input** |
 | `verdict_label` | int | 0 REAL / 1 FALSE_MISLEADING / 2 UNVERIFIED, derived from `label_fine` |
 | `verdict_label_text` | str | REAL / FALSE_MISLEADING / UNVERIFIED |
@@ -122,8 +122,8 @@ How each text and label field is built: [FIELD_RULES.md](FIELD_RULES.md).
 | `in_main_benchmark` | bool | Row is in the FALSE-vs-MISLEADING task |
 | `benchmark_exclusion_reason` | str | Why not, `\|`-separated: `label_<LABEL>`, `label_source_<source>`, `language_en`, `page_cut`, `needs_review` |
 | `needs_review` | bool | The row breaks a field rule and waits for a hand check |
-| `review_reasons` | str | Which rule, `\|`-separated: `label_conflict`, `label_stored`, `claim_weak`, `contract_violation`, `evidence_short`, `rule_check_failed` |
-| `evidence_text` | str | The article's investigation, with the summary box, the conclusion and every sentence that states the answer taken out. Links removed, outlet name → `[OUTLET]` |
+| `review_reasons` | str | Which rule, `\|`-separated: `label_conflict`, `label_stored`, `claim_weak`, `contract_violation`, `evidence_short`, `label_check`, `multi_claim`, `rule_check_failed`. A checked hand entry clears them all |
+| `evidence_text` | str | The article's investigation, with the summary box, the conclusion and the sentences the rules recognise as stating the answer taken out (some answer sentences remain: see Limitations). Links removed, outlet name → `[OUTLET]` |
 | `conclusion_text` | str | Everything taken out of the evidence: the answer sentences, the box and the conclusion. **States the verdict: not a model input** |
 | `external_evidence_urls` | str | Links in the article body, `" \| "`-separated |
 | `source_name` | str | techpana / nepalfactcheck |
@@ -174,7 +174,7 @@ To rebuild `data/` from `raw/` without scraping: `python -m pipeline.rebuild`.
 | 🗃 Raw articles scraped (unique URLs) | **977** (1936 stored snapshots) |
 | ✅ Normalized examples | **948** |
 | 📅 Date range | 2020-03-13 → 2026-12-03 |
-| 🕒 Last updated | 2026-12-09 11:47 UTC |
+| 🕒 Last updated | 2026-12-09 12:15 UTC |
 
 **Last run:** 2026-12-07 &nbsp;|&nbsp; ✓ TechPana: +0 new &nbsp;|&nbsp; ✓ NepalFactCheck: +3 new
 > **29 articles left out** (explainer 23, not_a_factcheck 4, hand_checked_not_factcheck 1, verdict_unmappable 1). Each is listed with its reason in `data/excluded.csv`.
@@ -215,9 +215,10 @@ Nepali script coverage: **99.3%**
 
 - **Mostly debunks.** Fact-checkers publish few TRUE verdicts, so almost every row is FALSE or MISLEADING. This is the source, not a collection error.
 - **The evidence still hints at the label.** Verdict sentences are removed, but the investigation itself ("old video", "AI-made", "different context") stays, and each outlet's convention maps these types to FALSE or MISLEADING. Always report a keyword baseline and the majority baseline next to a model.
+- **Some evidence still states the answer.** The rules and a separate check catch every case FIELD_RULES.md describes, but articles state their answer in more ways than the rules list. A random hand check (9 Dec 2026) found it in about 12% of benchmark rows (95% upper bound 25%). Report evidence-only and claim-only scores next to claim+evidence. Details: [DATASHEET.md](DATASHEET.md), Known problems, item 8.
 - **One row, one verdict.** An article that checks several claims gets one row with the outlet's overall verdict.
 - **Weaker claims.** `claim_text` from the fallback sources (`lead`, `claim_section`, `headline`; mostly NepalFactCheck 2020) is weaker than `claim_box`. Rows on `headline` are flagged `claim_weak`.
-- **Claim groups are a heuristic** (shared rare words within 30 days). They miss some cross-outlet pairs and join some unrelated election claims (largest group 18 rows), which is the safe direction for splits.
+- **Claim groups are a heuristic** (shared rare words within 30 days). They miss some cross-outlet pairs and join some unrelated election claims into one large group, which is the safe direction for splits.
 - **Provisional splits.** Do not report numbers before `data/splits_v2.0.csv` is frozen.
 - **Cross-outlet duplicates are kept on purpose.** Both outlets sometimes check the same post. Both rows stay, with their own verdicts, and share `claim_group_id`.
 

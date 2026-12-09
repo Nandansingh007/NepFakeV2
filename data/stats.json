@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09T11:47:08.384901+00:00",
+  "last_updated": "2026-12-09T12:15:35.657772+00:00",
   "total_examples": 948,
   "total_including_unknown": 977,
   "excluded": {
@@ -156,8 +156,8 @@
     "nepali_pct": "99.3%"
   },
   "quality": {
-    "flagged_for_review": 0,
-    "flagged_pct": "0.0%"
+    "flagged_for_review": 195,
+    "flagged_pct": "20.6%"
   },
   "schema_version": "2.0"
 }

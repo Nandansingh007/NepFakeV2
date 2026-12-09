@@ -121,7 +121,7 @@ Rows that break a field rule stay in the data with `needs_review = True` and sta
 | `claim_text` | string | The claim being checked, from the outlet's summary box where possible |
 | `claim_source` | string | Where `claim_text` came from (`claim_box`, `headline_question`, `claim_caption`, `lead_quote`, `lead`, `claim_section`, `headline`, `hand_checked`) |
 | `claimant` | string | Who spread the claim, from the box's claimant line. Empty if the box names nobody |
-| `claim_platform` | string | Platforms named in the claimant line, `\|`-separated. Heuristic |
+| `claim_platform` | string | Platforms named in the claimant line (TechPana: also the start of the "दाबी" section), `\|`-separated. Heuristic |
 | `headline` | string | The outlet's headline. **States the verdict: not a model input** |
 | `verdict_label` | int | 0 REAL / 1 FALSE_MISLEADING / 2 UNVERIFIED, derived from `label_fine` |
 | `verdict_label_text` | string | REAL / FALSE_MISLEADING / UNVERIFIED |
@@ -134,8 +134,8 @@ Rows that break a field rule stay in the data with `needs_review = True` and sta
 | `in_main_benchmark` | bool | Row is in the FALSE-vs-MISLEADING task |
 | `benchmark_exclusion_reason` | string | Why not, `\|`-separated: `label_<LABEL>`, `label_source_<source>`, `language_en`, `page_cut`, `needs_review` |
 | `needs_review` | bool | The row breaks a field rule and waits for a hand check |
-| `review_reasons` | string | Which rule, `\|`-separated: `label_conflict`, `label_stored`, `claim_weak`, `contract_violation`, `evidence_short`, `rule_check_failed` |
-| `evidence_text` | string | The article's investigation, with the summary box, the conclusion and every sentence that states the answer taken out. Links removed, outlet name → `[OUTLET]` |
+| `review_reasons` | string | Which rule, `\|`-separated: `label_conflict`, `label_stored`, `claim_weak`, `contract_violation`, `evidence_short`, `label_check`, `multi_claim`, `rule_check_failed`. A checked hand entry clears them all |
+| `evidence_text` | string | The article's investigation, with the summary box, the conclusion and the sentences the rules recognise as stating the answer taken out (some answer sentences remain: see Limitations). Links removed, outlet name → `[OUTLET]` |
 | `conclusion_text` | string | Everything taken out of the evidence: the answer sentences, the box and the conclusion. **States the verdict: not a model input** |
 | `external_evidence_urls` | string | Links in the article body, `" \| "`-separated |
 | `source_name` | string | techpana / nepalfactcheck |
@@ -158,6 +158,7 @@ Rows that break a field rule stay in the data with `needs_review = True` and sta
 
 - **Mostly debunks.** Fact-checkers publish few TRUE verdicts, so almost every row is FALSE or MISLEADING. This is the source, not a collection error.
 - **The evidence still hints at the label.** Verdict sentences are removed, but the investigation itself ("old video", "AI-made", "different context") stays, and each outlet's convention maps these types to FALSE or MISLEADING. Always report a keyword baseline and the majority baseline next to a model.
+- **Some evidence still states the answer.** The rules and a separate check catch every case FIELD_RULES.md describes, but articles state their answer in more ways than the rules list. A random hand check (9 Dec 2026) found it in about 12% of benchmark rows (95% upper bound 25%). Report evidence-only and claim-only scores next to claim+evidence. Details: [DATASHEET.md](https://github.com/Nandansingh007/NepFakeV2/blob/main/DATASHEET.md), Known problems, item 8.
 - **One row, one verdict.** An article that checks several claims gets one row with the outlet's overall verdict.
 - **Weaker claims.** `claim_text` from the fallback sources (`lead`, `claim_section`, `headline`; mostly NepalFactCheck 2020) is weaker than `claim_box`.
 - **Claim groups are a heuristic** (shared rare words within 30 days). They miss some cross-outlet pairs and join some unrelated claims.

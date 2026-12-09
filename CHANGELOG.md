@@ -4,6 +4,36 @@ Changes to the NepFakeV2 normalized dataset (`data/`) and its schema.
 The raw layer (`raw/`) is never edited; corrections are re-derived from the
 saved article text. Weekly data updates (new articles only) are not listed.
 
+## 2.0, before the release (2026-12-09, more checks, hand entries clear flags)
+
+- **The separate check also reads the raw article** (`check_page` in
+  `pipeline/rule_checks.py`, flag only; no text or label changes): the NFC tag
+  and NFC's second statements, the TechPana conclusion and lead, a TRUE label
+  with no sentence about the claim, a usable box claim that was skipped, a
+  lead claim outside 20–400 characters, a claimant line that was ignored,
+  evidence that starts in the page header, an article sentence that is in
+  neither evidence nor conclusion, an empty conclusion, and several claims
+  under one label. Two new review codes: `label_check` (the check reads the
+  verdict differently) and `multi_claim`.
+- **The evidence checks catch more wordings**: the outlet's own result in any verb
+  form when the check is named (`desk_result_open`); a lead result sentence
+  still in the evidence (`lead_answer_in_evidence`); a left-over result tail
+  (`orphan_result_tail`); finding words in any inflection; a joined view of
+  sentences split over lines; an NFC closing sentence "… दावी <verdict>" that
+  disagrees with the label (`closing_verdict_differs`, review code
+  `label_check`). `data/verify_by_hand.json`: 82 → 195 rows.
+- **NFC's Nepali name is masked.** "नेपाल तथ्य जाँच" in any spacing becomes
+  `[OUTLET]` like the other spellings. 13 evidence texts change; nothing else.
+- **A hand entry clears every flag.** A checked entry in
+  `reference_labels.csv` or `claims_reference.csv`, keyed by `source_url` or
+  by `example_id`, clears all review codes, `rule_check_failed` and
+  `contract_violation` included. `decisions.jsonl` records it (`hand_cleared`).
+- **Known residual error** documented (DATASHEET.md, Known problems, item 8):
+  a random hand check still finds answer sentences that no rule covers.
+- `data/stats.json`: `quality.flagged_for_review` now counts the rows with
+  `needs_review` (it counted `annotator_notes`, empty on every row, and so
+  showed 0).
+
 ## 2.0, before the release (2026-12-09, box heading)
 
 - The heading "तथ्यजाँच" / "तथ्य जाँच" right above the summary box now

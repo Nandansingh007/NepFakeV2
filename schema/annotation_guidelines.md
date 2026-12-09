@@ -1,9 +1,9 @@
 # NepFakeV2 Annotation Guidelines
 
 **Version:** 2.0 (schema 2.0)
-**Last updated:** 23 November 2026
+**Last updated:** 9 December 2026
 
-These guidelines cover two things: how the pipeline reads each verdict, and how a person checks or audits a label by hand (the reference-label check and the agreement / kappa audit).
+These guidelines cover two things: how the pipeline reads each verdict, and how a person checks or audits a label by hand (the reference-label check and the agreement / kappa audit). The full rule book for every field is [FIELD_RULES.md](../FIELD_RULES.md); where the two differ, FIELD_RULES.md is right.
 
 ---
 
@@ -37,6 +37,8 @@ NepalFactCheck explainers (header tag `एक्सप्लेनर`) explain 
 | | the conclusion names both, and so does the claim sentence (or there is none): MISLEADING | `conclusion_mixed` |
 | | the lead summary's finding sentence names one verdict | `summary` |
 | | otherwise: the value the scraper stored (the image badge) | `stored` |
+| NepalFactCheck | the tag, but NFC's own box `तथ्य :` line or lead names another verdict (label = tag) | `nfc_conflict` |
+| TechPana | the conclusion, but the lead's finding sentence names another verdict (label = conclusion) | `tp_conflict` |
 | any | a person checked it (`data_validation/reference_labels.csv`) | `hand_checked` (overrides all of the above) |
 
 Word rules (`scrapers/techpana.py`, `pipeline/label_mapper.py`):
@@ -88,7 +90,7 @@ Use this when the fact-checker's own wording is unclear (see section 5), and whe
 
 **Rule of thumb:** ask "is there a real original behind this?" If there is no real original, the label is FALSE. If there is a real original that was twisted, the label is MISLEADING.
 
-**Be honest about the ceiling.** The fact-checkers do not apply this line consistently. In 9 TechPana articles the summary and the conclusion give different verdicts, and 23 conclusions name both. A model's FALSE-vs-MISLEADING score has a ceiling set by this disagreement. Report it.
+**Be honest about the ceiling.** The fact-checkers do not apply this line consistently. Some TechPana leads and conclusions give different verdicts (`tp_conflict`), some NFC boxes disagree with the tag (`nfc_conflict`), and some TechPana conclusions name both (`conclusion_claim`, `conclusion_mixed`). A model's FALSE-vs-MISLEADING score has a ceiling set by this disagreement. Report it.
 
 ### 4.4 Both मिथ्या and भ्रामक (no MIXED label since 28 Nov 2026)
 
@@ -96,8 +98,8 @@ When a TechPana conclusion names both, only its sentences about the claim (conta
 
 ### 4.5 UNKNOWN (-1) and explainers: dropped
 
-- **UNKNOWN (-1):** the verdict could not be mapped. The record is **dropped** from `data/` by the validator. It is **not** kept in the dataset (version 1.0 of these guidelines was wrong about this). The normalizer logs the URL with the note `verdict_unmappable`, and the raw text stays in `raw/`.
-- **Explainers:** dropped, with the note `explainer_not_factcheck`.
+- **UNKNOWN (-1):** the verdict could not be mapped. The article is **not** a row of `data/nepfakev2.csv`; it is listed in `data/excluded.csv` with the reason `verdict_unmappable`, and the raw text stays in `raw/`.
+- **Explainers:** listed in `data/excluded.csv` with the reason `explainer`.
 
 ---
 
@@ -105,10 +107,14 @@ When a TechPana conclusion names both, only its sentences about the claim (conta
 
 The main task is binary FALSE vs MISLEADING. A row is in it when:
 1. `label_fine` is FALSE or MISLEADING, **and**
-2. `label_source` is not `stored`. The verdict must have been read from the article text (or checked by a person), **and**
-3. `language` is `ne`. The few English TechPana articles are left out.
+2. `label_source` is not `stored`, `nfc_conflict` or `tp_conflict`. The verdict must have been read from the article text without the outlet contradicting itself (or checked by a person), **and**
+3. `language` is `ne`. The few English TechPana articles are left out, **and**
+4. the TechPana page was not cut short (`page_cut`), **and**
+5. the row has no `needs_review` flag (see [FIELD_RULES.md](../FIELD_RULES.md#rows-that-break-a-rule-needs_review)).
 
-Excluded rows stay in the dataset with `in_main_benchmark = False`. TRUE and UNVERIFIED are excluded because the task is binary. `stored` rows can come back once a person has checked them (section 6).
+`benchmark_exclusion_reason` lists every reason that applies.
+
+Excluded rows stay in the dataset with `in_main_benchmark = False`. TRUE and UNVERIFIED are excluded because the task is binary. `stored`, conflict and `needs_review` rows can come back once a person has checked them (section 6).
 
 The list of excluded sources is in `config/settings.py` (`BENCHMARK_EXCLUDED_SOURCES`).
 
@@ -132,7 +138,7 @@ Then run `python -m pipeline.rebuild` and the tests:
 - `python -m pipeline.agreement data_validation/reference_labels.csv` prints the agreement, Cohen's kappa and the confusion table.
 - Your labels then **override** the pipeline: `label_source` becomes `hand_checked`, `BOTH` becomes MISLEADING, and `NOT_A_FACTCHECK` rows move to `data/excluded.csv`. Hand-checked FALSE/MISLEADING rows enter the main benchmark, including the former `stored` ones.
 
-The file is keyed by `source_url`, which never changes.
+The file is keyed by `source_url` (a TechPana article has the same key under its old and new address), or by `example_id` (add an `example_id` column and leave `source_url` empty). A checked entry also clears every `needs_review` flag on the row. It records no fingerprint of the text you read, so re-read a row when its `evidence_text` changes. Hand-written claims go into `data_validation/claims_reference.csv` (FIELD_RULES.md, "Hand-check files").
 
 ---
 
@@ -140,9 +146,9 @@ The file is keyed by `source_url`, which never changes.
 
 | Field | Model input? | Why |
 |---|---|---|
-| `claim_text` | yes | The claim from the article (NFC summary box, `के … हो?` headline, TechPana caption) or written by hand. Verdict words removed |
-| `claimant` | yes (optional) | Who made the claim. Names a person or a page, never the verdict |
-| `evidence_text` | yes | The body without header, conclusion and verdict sentences |
+| `claim_text` | yes | The claim from the outlet's summary box where there is one, else a fallback (`claim_source`), or written by hand. Verdict words removed |
+| `claimant` | **no** | Who spread the claim (it can name private users). Metadata, not a model input |
+| `evidence_text` | yes | The body without header, summary box, conclusion and the sentences the rules recognise as stating the answer. Some answer sentences remain (DATASHEET.md, Known problems, item 8) |
 | `headline` | **no** | Usually states the verdict ("... दाबी भ्रामक", "नझुक्किनुस्") |
 | `conclusion_text` | **no** | It is the verdict |
 | `label_source`, `annotator_notes` | **no** | Pipeline metadata |
