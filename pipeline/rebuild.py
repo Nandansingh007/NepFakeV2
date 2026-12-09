@@ -69,6 +69,38 @@ def write_snapshot_report(dedup_report: dict, shadowed: list, path: Path = None)
     return path
 
 
+def log_snapshots(examples, deduped, dedup_report: dict, shadowed: list) -> None:
+    """decisions.jsonl "snapshot": which copy of the article the row was
+    built from, the other copies, and the rule that chose it (FIELD_RULES.md,
+    "Identity and duplicates")."""
+    from utils.helpers import canonical_url
+    copies: dict = {}
+    for e in examples:
+        copies.setdefault(canonical_url(e.source_url), []).append(e.date_scraped or "")
+    older_kept = {}
+    for c in dedup_report.get("kept_older", []):
+        older_kept.setdefault(canonical_url(c["source_url"]), []).append(
+            f"newer copy {c['new_scraped']} degraded ({'; '.join(c.get('reasons', []))})")
+    newer_excluded = {canonical_url(x["source_url"]): x for x in shadowed}
+    for e in deduped:
+        d = getattr(e, "_decisions", None)
+        if d is None:
+            continue
+        key = canonical_url(e.source_url)
+        dates = sorted(set(copies.get(key, [])))
+        if key in older_kept:
+            rule = "older copy kept: " + "; ".join(sorted(set(older_kept[key])))
+        elif dates and e.date_scraped == dates[-1]:
+            rule = "newest normalized copy"
+        else:
+            rule = "degraded copy, stronger label source wins"
+        x = newer_excluded.get(key)
+        if x:
+            rule += f"; newer copy {x['date_scraped']} excluded ({x['reason']})"
+        d["snapshot"] = {"used": e.date_scraped, "where": e.snapshot_source,
+                         "normalized_copies": dates, "rule": rule}
+
+
 def build_dataset(out_dir=None, fixed_timestamp: str = None, update_readme: bool = True) -> dict:
     """normalize -> dedup -> splits -> export. Returns the stats dict."""
     from pipeline import deduplicator, normalizer
@@ -78,6 +110,7 @@ def build_dataset(out_dir=None, fixed_timestamp: str = None, update_readme: bool
     out = Path(out_dir) if out_dir else DATA_DIR
     examples = normalizer.normalize_all()
     deduped = deduplicator.deduplicate(examples)
+    log_snapshots(examples, deduped, deduplicator.LAST_REPORT, normalizer.LAST_SHADOWED)
     assign_splits(deduped)
 
     mapped = write_id_map(out / "nepfakev2.csv", deduped, out)

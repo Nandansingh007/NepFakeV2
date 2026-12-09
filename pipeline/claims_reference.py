@@ -64,8 +64,9 @@ def load_claims(path: Path = None) -> dict:
     with open(path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             url = (row.get("source_url") or "").strip()
+            eid = (row.get("example_id") or "").strip()
             claim = " ".join((row.get("claim_text") or "").split())
-            if not url or not claim or (row.get("checked") or "").strip().lower() not in YES:
+            if not (url or eid) or not claim or (row.get("checked") or "").strip().lower() not in YES:
                 continue
             if len(claim) < 10:
                 raise ValueError(f"{path}: claim_text too short for {url}: '{claim}'")
@@ -79,7 +80,7 @@ def load_claims(path: Path = None) -> dict:
             if bad:
                 raise ValueError(f"{path}: unknown claim_platform {bad} for {url} "
                                  f"(allowed: {', '.join(PLATFORM_VALUES)})")
-            out[canonical_url(url)] = {
+            out[canonical_url(url) if url else "id:" + eid] = {
                 "claim_text": claim,
                 "claimant": " ".join((row.get("claimant") or "").split()),
                 "claim_platform": "|".join(p for p in PLATFORM_VALUES if p in platform.split("|")),

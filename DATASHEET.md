@@ -128,6 +128,47 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
    until hand-checked.
 7. **`topic_category`** is a keyword match on the first 500 characters.
    Use it for description only.
+8. **Known residual error: some evidence still states the answer.** The
+   rules in [FIELD_RULES.md](FIELD_RULES.md) and the separate check
+   (`pipeline/rule_checks.py`) catch every case they describe. An independent
+   audit script finds no unflagged rule break. But articles state their answer
+   in more ways than the rules list, so a random hand check still finds
+   benchmark rows whose `evidence_text` gives the answer away.
+   - *Method.* Two simple random samples of 60 benchmark rows each. The first
+     drew from all benchmark rows (seed 20261211). The second excluded rows read
+     before and rows where an opening-paragraph sentence after the check is
+     named stays in the evidence (seed 20261212). The two are combined by
+     stratum, weighted by stratum size. Each bound combines two 97.5% exact
+     (Clopper-Pearson) bounds, which keeps it at 95% overall. One reader (not
+     blind) did the check, 9 Dec 2026. Rows and notes:
+     `hand_check_v3.csv`, `hand_check_v4.csv` (audit files, not in the repo).
+   - *Rows that break a written rule, any field:* **5.7%**, one-sided 95% upper
+     bound **16.9%**. The cases:
+     - the outlet's own result with a word the check reads as a step or does
+       not list ("… पायौँ", "… प्रष्ट भएको छ");
+     - a finding stated as a fact about a post whose subject word the checks
+       do not know;
+     - a lead claim cut at a line break.
+   - *Evidence that states the answer in any form:* **11.7%**, bound
+     **24.5%**. This adds:
+     - the outlet's first-person conclusion that does not name the check
+       ("… निष्कर्षमा हामी पुग्यौँ", "… हामीले ठहर गर्‍यौँ");
+     - sentences no rule covers ("तर यो सही थिएन।", an untagged 2020
+       "निश्कर्ष : …" line, "… तस्बिर भने वास्तविक होइन।").
+
+     Closing inferences ("यसरी … पुष्टि हुन्छ") and tool outputs stay by design
+     and are not counted.
+   - *Where it sits.* The rate is about two to five times higher in rows where
+     the opening paragraph keeps a sentence after the outlet names its check
+     (only 15 of the reads fall there, so that figure is rough). Those rows are
+     not flagged.
+   - *What to do with it.* Report it as label noise in the evidence: give an
+     evidence-only and a claim-only score, and the keyword baseline, next to
+     every claim+evidence score.
+   - *Hand entries are keyed by `example_id` (or `source_url`) only.* An entry
+     records no fingerprint of the text that was read. If the article or the
+     extraction changes later, the old entry still clears the row's flags.
+     Re-read a row when its `evidence_text` changes.
 
 ## Collection
 

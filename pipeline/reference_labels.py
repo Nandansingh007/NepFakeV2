@@ -32,7 +32,8 @@ ALLOWED = {"FALSE", "MISLEADING", "TRUE", "UNVERIFIED", "BOTH", "NOT_A_FACTCHECK
 
 
 def load_reference_labels(path: Path = None) -> dict:
-    """{canonical_url: label}. Empty dict if the file does not exist."""
+    """{canonical_url: label} ({"id:<example_id>": label} for a row keyed by
+    example_id only). Empty dict if the file does not exist."""
     path = Path(path or REFERENCE_FILE)
     if not path.exists():
         return {}
@@ -40,13 +41,14 @@ def load_reference_labels(path: Path = None) -> dict:
     with open(path, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             url = (row.get("source_url") or row.get("url") or "").strip()
+            eid = (row.get("example_id") or "").strip()
             label = (row.get("label") or row.get("YOUR_LABEL") or "").strip().upper()
-            if not url or not label:
+            if not (url or eid) or not label:
                 continue
             if label not in ALLOWED:
                 raise ValueError(f"{path}: unknown label '{label}' for {url} "
                                  f"(allowed: {sorted(ALLOWED)})")
-            out[canonical_url(url)] = label
+            out[canonical_url(url) if url else "id:" + eid] = label
     return out
 
 

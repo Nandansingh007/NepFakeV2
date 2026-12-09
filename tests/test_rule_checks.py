@@ -83,10 +83,12 @@ def test_every_caught_row_is_sent_to_hand_check():
     listed = {r["example_id"] for r in
               json.loads(Path("data/verify_by_hand.json").read_text(encoding="utf-8"))}
     for r in d.to_dict("records"):
-        caught = bool(check_row(r))
-        assert caught == bool(log[r["example_id"]]["rules_broken"]), r["example_id"]
-        if caught:
-            assert "rule_check_failed" in r["review_reasons"] and r["example_id"] in listed
+        broken = log[r["example_id"]]["rules_broken"]
+        if check_row(r):                    # field-only rules: always in the log
+            assert broken, r["example_id"]
+        for h in broken:                    # every hit, field or page, reaches the hand list
+            assert rule_checks.review_code(h["rule"]) in r["review_reasons"], r["example_id"]
+            assert r["example_id"] in listed and r["in_main_benchmark"] is not True
 
 
 # --- the heading that opens the box (rule check, 9 Dec 2026) -------------------

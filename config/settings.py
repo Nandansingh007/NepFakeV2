@@ -142,9 +142,9 @@ TP_BOX_IN_EVIDENCE = False
 # Rows that break a written rule for a core field (Dec 2026). Each code is
 # written to review_reasons; the row is listed in data/verify_by_hand.json
 # and is out of the benchmark (reason "needs_review") until a hand entry
-# settles it. A hand label (reference_labels.csv) settles the label codes,
-# a hand claim (claims_reference.csv) the claim code. The others are
-# pipeline bugs: fix the rule, not the row.
+# settles it. Any checked hand entry for the article (reference_labels.csv or
+# claims_reference.csv, keyed by source_url or example_id) clears every code
+# on the row; decisions.jsonl records it under hand_cleared (Dec 2026).
 REVIEW_REASONS = {
     "label_conflict":     "the outlet names two different verdicts (label_source "
                           "nfc_conflict / tp_conflict) -> reference_labels.csv",
@@ -153,10 +153,14 @@ REVIEW_REASONS = {
     "claim_weak":         "no outlet statement of the claim: claim_text is the cleaned "
                           "headline or under 15 characters -> claims_reference.csv",
     "contract_violation": "evidence_text still states the answer (a verdict word, a box "
-                          "line or a finding sentence): a rule is broken, fix the code",
+                          "line or a finding sentence): read it; a hand entry clears it",
     "evidence_short":     "evidence_text under 300 characters: check the page and the rules",
+    "label_check":        "the separate check read the verdict differently from label_fine "
+                          "(see rules_broken) -> reference_labels.csv",
+    "multi_claim":        "the article checks several claims and the row has one label "
+                          "-> reference_labels.csv (the verdict for the claim in claim_text)",
     "rule_check_failed":  "the separate check (pipeline/rule_checks.py) found a field that "
-                          "breaks FIELD_RULES.md (see rules_broken): fix the code or the rule",
+                          "breaks FIELD_RULES.md (see rules_broken): read it; a hand entry clears it",
 }
 EVIDENCE_MIN_CHARS = 300
 

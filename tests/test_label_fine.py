@@ -209,9 +209,12 @@ def test_nfc_has_no_mixed(normalized):
     # the lead says only "मिथ्या": tp_conflict, out of the benchmark (9 Dec 2026)
     ("https://techpana.com/2026/159019/swornim-wagle-statue-viral-image-ai-generated-fact-check",
      "MISLEADING", False),
-    # conclusion names both, but its claim sentence "… दाबी मिथ्या हो" -> FALSE
+    # conclusion names both, but its claim sentence "… दाबी मिथ्या हो" -> FALSE;
+    # out of the benchmark since Dec 2026: the lead result sentence "वास्तवमा
+    # साम्पाङ एक्समा सक्रिय नै नरहेको पाइएको हो" is still in the evidence
+    # (rule check lead_answer_in_evidence -> verify_by_hand)
     ("https://techpana.com/2026/155384/harka-sampang-fake-x-account-viral-post-truth",
-     "FALSE", True),
+     "FALSE", False),
     # "दाबी गलत हो" -> FALSE (was MISLEADING before 28 Nov 2026)
     ("https://techpana.com/2026/155501/fact-check-okhaldhunga-ncp-joining-viral-photo-fake",
      "FALSE", True),

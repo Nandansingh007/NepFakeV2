@@ -174,7 +174,7 @@ To rebuild `data/` from `raw/` without scraping: `python -m pipeline.rebuild`.
 | 🗃 Raw articles scraped (unique URLs) | **977** (1936 stored snapshots) |
 | ✅ Normalized examples | **948** |
 | 📅 Date range | 2020-03-13 → 2026-12-03 |
-| 🕒 Last updated | 2026-12-09 09:28 UTC |
+| 🕒 Last updated | 2026-12-09 11:47 UTC |
 
 **Last run:** 2026-12-07 &nbsp;|&nbsp; ✓ TechPana: +0 new &nbsp;|&nbsp; ✓ NepalFactCheck: +3 new
 > **29 articles left out** (explainer 23, not_a_factcheck 4, hand_checked_not_factcheck 1, verdict_unmappable 1). Each is listed with its reason in `data/excluded.csv`.

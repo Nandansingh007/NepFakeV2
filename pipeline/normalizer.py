@@ -321,7 +321,8 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
     label_fine = "" if verdict_label == -1 else map_verdict_fine(raw_verdict)
 
     # --- Hand-checked override (only once the reference file exists) ---
-    reference = references.get(canonical_url(source_url))
+    eid = make_example_id(source_name, source_url)
+    reference = references.get(canonical_url(source_url)) or references.get("id:" + eid)
     if reference == "NOT_A_FACTCHECK":
         return _exclude(exclusions, raw, "hand_checked_not_factcheck")
     if reference:
@@ -341,7 +342,7 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
     claim_text, claim_source = extract_claim(source_name, title, evidence_text,
                                              conclusion_text, body_text, trace=claim_trace)
     claimant = extract_claimant(source_name, body_text)
-    hand = claims.get(canonical_url(source_url))
+    hand = claims.get(canonical_url(source_url)) or claims.get("id:" + eid)
     if hand:
         claim_text, claim_source = hand["claim_text"], "hand_checked"
         claimant = hand["claimant"] or claimant
@@ -360,8 +361,29 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
     rules_broken = rule_checks.check_row(
         {"claim_text": claim_text, "claim_source": claim_source, "claimant": claimant,
          "evidence_text": evidence_text, "source_name": source_name}, body_text)
+    # Rules that need the raw article (label, lead answer, conclusion, claim
+    # steps, claimant line, several claims): checked the same way, no field
+    # is changed; a hit only sends the row to verify_by_hand.
+    rules_broken += rule_checks.check_page(
+        {"claim_text": claim_text, "claim_source": claim_source, "claimant": claimant,
+         "evidence_text": evidence_text, "conclusion_text": conclusion_text,
+         "label_fine": label_fine, "label_source": label_source,
+         "source_name": source_name}, title, body_text)
     if rules_broken:
-        review_reasons = "|".join(c for c in (review_reasons, "rule_check_failed") if c)
+        codes = [c for c in review_reasons.split("|") if c]
+        for h in rules_broken:
+            code = rule_checks.review_code(h["rule"])
+            if code not in codes:
+                codes.append(code)
+        review_reasons = "|".join(codes)
+    # A hand entry for this article (reference_labels.csv or claims_reference.csv)
+    # means a person has checked the row: it clears every review code
+    # (FIELD_RULES.md, "Hand entries"). The checks still run and are logged.
+    hand_cleared = None
+    entries = [f for f, x in (("reference_labels", reference), ("claims_reference", hand)) if x]
+    if entries and review_reasons:
+        hand_cleared = {"by": entries, "codes": review_reasons.split("|")}
+        review_reasons = ""
     benchmark_exclusion_reason = benchmark_reasons(
         label_fine, label_source, language, raw.get("page_complete"),
         needs_review=bool(review_reasons))
@@ -416,6 +438,7 @@ def normalize_article(raw: dict, references: Optional[dict] = None,
                           else "box" if claimant else "none"),
         "evidence_removed": removed_log,
         "rules_broken": rules_broken,
+        "hand_cleared": hand_cleared,
         "review_reasons": review_reasons,
         "benchmark_exclusion_reason": benchmark_exclusion_reason,
     }

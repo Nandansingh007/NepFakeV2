@@ -42,7 +42,8 @@ NFC_BS_DATE = re.compile(r"^(?:बैशाख|वैशाख|जेठ|जे�
 URL = re.compile(r"https?://\S+|www\.\S+")
 # The outlet naming itself ("टेकपाना फ्याक्टचेक डेस्कले …") tells a model the
 # source, which is a column of its own and correlates with the label.
-OUTLET = re.compile(r"टेकपाना|नेपाल\s*फ्याक्ट\s*चेक|नेपालफ्याक्टचेक|tech\s*pana|nepal\s*fact\s*check",
+OUTLET = re.compile(r"टेकपाना|नेपाल\s*फ्याक्ट\s*चेक|नेपालफ्याक्टचेक|tech\s*pana|nepal\s*fact\s*check"
+                    r"|नेपाल\s*तथ्य\s*-?\s*जाँ+च",       # NFC's Nepali name (Dec 2026)
                     re.I)
 OUTLET_TOKEN = "[OUTLET]"
 # A conclusion heading left at the very end (heading written inline)

@@ -53,8 +53,11 @@ def _raw():
             "source_url": "https://nepalfactcheck.org/2026/01/a/",
             "title": "नेताको भनिएको भिडिओ", "date_published": "2026-01-02",
             "date_scraped": "2026-01-05", "raw_verdict_text": "",
-            "body_text": "☰\n×\nभ्रामक सूचना\nनेताको भनिएको भिडिओ\nHome\n"
-                         + "सामाजिक सञ्जालमा नेताले भाषण गरेको दाबीसहित भिडिओ भाइरल भएको छ ।\n" * 5}
+            "body_text": "☰\n×\nभ्रामक सूचना\nनेताको भनिएको भिडिओ\nHome\nलेखक\nनेताको भनिएको भिडिओ\n"
+                         + "सामाजिक सञ्जालमा नेताले भाषण गरेको दाबीसहित भिडिओ भाइरल भएको छ ।\n" * 5
+                         + "तर, हाम्रो तथ्यजाँचमा यो दाबी भ्रामक रहेको पुष्टि भएको छ ।\n"}
+#   (a fact-check states its answer; an article with none has an empty
+#    conclusion_text and goes to verify_by_hand, FIELD_RULES.md)
 
 
 def test_override_sets_label_and_source():
@@ -109,3 +112,36 @@ def test_overrides_applied(normalized):
         r = refs.get(canonical_url(e.source_url))
         if r:
             assert (e.label_source, e.label_fine) == ("hand_checked", fine_label(r))
+
+
+# ---- a hand entry clears every review code (FIELD_RULES.md, "Hand entries clear flags") ----
+def _flagged_raw():
+    r = _raw()
+    # the outlet's own result in other words stays in the evidence -> desk_result_open,
+    # rule_check_failed
+    r["body_text"] += "हाम्रो तथ्य जाँचमा भिडियो भारतको भएको भेटियो ।\n"
+    return r
+
+
+def test_hand_entry_clears_every_flag_and_is_logged():
+    from pipeline.normalizer import normalize_article
+    from schema.schema import make_example_id
+    raw = _flagged_raw()
+    plain = normalize_article(raw, {})
+    assert plain.needs_review and plain.review_reasons
+    eid = make_example_id(raw["source_name"], raw["source_url"])
+    for refs, claims in (({"https://nepalfactcheck.org/2026/01/a": "MISLEADING"}, {}),
+                         ({"id:" + eid: "MISLEADING"}, {}),
+                         ({}, {"id:" + eid: {"claim_text": "भिडियो नेपालको हो भन्ने दावी",
+                                            "claimant": "", "claim_platform": ""}})):
+        ex = normalize_article(raw, refs, claims=claims)
+        assert not ex.needs_review and ex.review_reasons == ""
+        cleared = ex._decisions["hand_cleared"]
+        assert cleared and cleared["codes"] and cleared["by"]
+        assert ex._decisions["rules_broken"]          # the checks still ran
+
+
+def test_reference_file_keyed_by_example_id(tmp_path):
+    f = tmp_path / "ref.csv"
+    f.write_text("example_id,label\nNF2_nfc_abc,FALSE\n", encoding="utf-8")
+    assert load_reference_labels(f) == {"id:NF2_nfc_abc": "FALSE"}
