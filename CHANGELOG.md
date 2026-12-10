@@ -4,6 +4,15 @@ Changes to the NepFakeV2 normalized dataset (`data/`) and its schema.
 The raw layer (`raw/`) is never edited; corrections are re-derived from the
 saved article text. Weekly data updates (new articles only) are not listed.
 
+## 2.0, before the release (2026-12-10, DATASHEET figures)
+
+- **DATASHEET "Known problems" 3 and 8 corrected (documentation only, no data
+  change).** The evidence n-gram figure is re-measured on `e0b4cb1` with its
+  settings stated (macro-F1 0.69 on `evidence_text`, 0.88 on the raw body;
+  the old 0.68 / 0.81 came from the 23 Nov data and could not be
+  reproduced). The residual note says the rates are a hand reading, and that
+  "answer in any form" is not a superset of rule breaks.
+
 ## 2.0, before the release (2026-12-09, more checks, hand entries clear flags)
 
 - **The separate check also reads the raw article** (`check_page` in

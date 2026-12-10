@@ -107,8 +107,12 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
    `claim_text` and `evidence_text`, and a word counter is at the majority
    baseline (tested). Content words that correlate with a label stay on
    purpose (for example "एआई" for FALSE, "पुरानो" for MISLEADING): they are the
-   evidence. A character n-gram logistic regression gets macro-F1 0.68 on
-   `evidence_text` (0.81 on the old full body), grouped 5-fold.
+   evidence. A character n-gram logistic regression (char_wb 2–5-grams,
+   TF-IDF, C = 4, balanced class weights; stratified grouped 5-fold by
+   label × outlet, groups = `claim_group_id`, seed 13) gets macro-F1 0.69 on
+   `evidence_text` and 0.88 on the raw article body (majority baseline 0.37),
+   data `e0b4cb1`. The code is outside this repository and the figure will be
+   re-measured on the v2.0 release.
 4. **`claim_text` comes from the fact-checker's own claim statement where
    there is one.** Benchmark rows: mostly the outlets' summary boxes
    (`claim_box`: NFC `दावी :`, TechPana `दाबी` box line since 1 Dec 2026),
@@ -152,7 +156,7 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
        do not know;
      - a lead claim cut at a line break.
    - *Evidence that states the answer in any form:* **11.7%**, bound
-     **24.5%**. This adds:
+     **24.5%**. This includes:
      - the outlet's first-person conclusion that does not name the check
        ("… निष्कर्षमा हामी पुग्यौँ", "… हामीले ठहर गर्‍यौँ");
      - sentences no rule covers ("तर यो सही थिएन।", an untagged 2020
@@ -160,6 +164,10 @@ Coverage and spot checks were measured on the benchmark rows of the 2026-11-23 d
 
      Closing inferences ("यसरी … पुष्टि हुन्छ") and tool outputs stay by design
      and are not counted.
+
+     These rates come from one person's hand reading (not blind, n = 120),
+     not from code. A rule break is not always an answer leak: a cut claim is
+     one but not the other.
    - *Where it sits.* The rate is about two to five times higher in rows where
      the opening paragraph keeps a sentence after the outlet names its check
      (only 15 of the reads fall there, so that figure is rough). Those rows are
