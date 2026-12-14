@@ -1,20 +1,20 @@
 {
-  "last_run_date": "2026-12-07",
-  "run_id": "run_20261207_075702",
+  "last_run_date": "2026-12-14",
+  "run_id": "run_20261214_135634",
   "sources": {
     "techpana": {
       "status": "success",
       "articles_scraped": 0,
       "new_articles": 0,
-      "last_run_date": "2026-12-07",
+      "last_run_date": "2026-12-14",
       "last_published_date": "2026-11-25"
     },
     "nepalfactcheck": {
       "status": "success",
-      "articles_scraped": 3,
-      "new_articles": 3,
-      "last_run_date": "2026-12-07",
-      "last_published_date": "2026-12-06"
+      "articles_scraped": 4,
+      "new_articles": 4,
+      "last_run_date": "2026-12-14",
+      "last_published_date": "2026-12-14"
     }
   }
 }
