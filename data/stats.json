@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-14T13:59:45.339828+00:00",
-  "total_examples": 950,
-  "total_including_unknown": 981,
+  "last_updated": "2026-12-21T05:28:33.654058+00:00",
+  "total_examples": 951,
+  "total_including_unknown": 982,
   "excluded": {
     "explainer": 25,
     "not_a_factcheck": 4,
@@ -14,7 +14,7 @@
       "pct": "1.7%"
     },
     "FALSE_MISLEADING": {
-      "count": 907,
+      "count": 908,
       "pct": "95.5%"
     },
     "UNVERIFIED": {
@@ -24,18 +24,18 @@
   },
   "source_distribution": {
     "nepalfactcheck": {
-      "count": 674,
-      "pct": "70.9%"
+      "count": 675,
+      "pct": "71.0%"
     },
     "techpana": {
       "count": 276,
-      "pct": "29.1%"
+      "pct": "29.0%"
     }
   },
   "topic_distribution": {
     "politics": {
-      "count": 478,
-      "pct": "50.3%"
+      "count": 479,
+      "pct": "50.4%"
     },
     "other": {
       "count": 234,
@@ -43,7 +43,7 @@
     },
     "technology": {
       "count": 87,
-      "pct": "9.2%"
+      "pct": "9.1%"
     },
     "health": {
       "count": 72,
@@ -64,13 +64,13 @@
   },
   "date_range": {
     "oldest": "2020-03-13",
-    "newest": "2026-12-12",
-    "total_with_date": 950,
+    "newest": "2026-12-21",
+    "total_with_date": 951,
     "total_without_date": 0
   },
   "label_source_distribution": {
     "nfc_header": {
-      "count": 658,
+      "count": 659,
       "pct": "69.3%"
     },
     "conclusion": {
@@ -104,12 +104,12 @@
   },
   "label_fine_distribution": {
     "MISLEADING": {
-      "count": 551,
+      "count": 552,
       "pct": "58.0%"
     },
     "FALSE": {
       "count": 356,
-      "pct": "37.5%"
+      "pct": "37.4%"
     },
     "UNVERIFIED": {
       "count": 27,
@@ -122,7 +122,7 @@
   },
   "label_fine_by_source": {
     "nepalfactcheck": {
-      "MISLEADING": 368,
+      "MISLEADING": 369,
       "FALSE": 276,
       "UNVERIFIED": 22,
       "TRUE": 8
@@ -135,7 +135,7 @@
     }
   },
   "claim_source_distribution": {
-    "claim_box": 810,
+    "claim_box": 811,
     "headline_question": 58,
     "lead": 47,
     "headline": 21,
@@ -144,15 +144,15 @@
     "claim_section": 1
   },
   "language_distribution": {
-    "ne": 943,
+    "ne": 944,
     "en": 7
   },
   "date_precision_distribution": {
-    "day": 949,
+    "day": 950,
     "year": 1
   },
   "language": {
-    "nepali_script": 943,
+    "nepali_script": 944,
     "nepali_pct": "99.3%"
   },
   "quality": {
